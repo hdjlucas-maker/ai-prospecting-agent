@@ -1,0 +1,567 @@
+{
+  "name": "Prospeccao orderly 2",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "/prospect",
+        "options": {}
+      },
+      "id": "c1717c1c-ee44-46ac-a08d-4a49322e5921",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        140
+      ],
+      "webhookId": "0907b4a5-fb8b-46e0-95a0-53f6e9713fe5"
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "estado",
+              "stringValue": "={{ $json.body.estado }}"
+            },
+            {
+              "name": "cidade",
+              "stringValue": "={{ $json.body.cidade }}"
+            },
+            {
+              "name": "segmento",
+              "stringValue": "={{ $json.body.segmento }}"
+            },
+            {
+              "name": "nicho",
+              "stringValue": "={{ $json.body.nicho }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d97c2819-dcbb-4d31-acd3-3fabf96ea174",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        380,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "places",
+        "options": {}
+      },
+      "id": "24e5b639-6443-4837-8f86-4a4855ef33a9",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        680,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "66754772-2146-4b2a-9b4b-c9ed2e09e1ec",
+              "leftValue": "={{ $json.phoneNumber }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "looseTypeValidation": true
+        }
+      },
+      "id": "b81c36a4-ecf5-49cc-970f-77ef70f5c8d0",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        760,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/maps",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "CONFIGURE_SERPER_CREDENTIAL_IN_N8N"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $json.nicho }} em {{ $json.cidade }} {{ $json.estado }}"
+            },
+            {
+              "name": "gl",
+              "value": "br"
+            },
+            {
+              "name": "hl",
+              "value": "pt-br"
+            },
+            {
+              "name": "num",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b0c2d2f-6efe-41de-8eee-159e028819d8",
+      "name": "Server Maps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        540,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "id": "85901b75-1c0d-4bf6-b1a8-720cf9e19c8a",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        920,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer CONFIGURE_GROQ_CREDENTIAL_IN_N8N"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"model\":\"openai/gpt-oss-20b\",\"temperature\":0.7,\"max_completion_tokens\":600,\"messages\":[{\"role\":\"system\",\"content\":\"Voce e um especialista em prospeccao B2B da Delta (agencia de sites, integracoes e automacao). Escreva uma mensagem curta de WhatsApp (maximo 4 linhas), direta, amigavel e sem parecer robo. Analise se a empresa nao tem site ou usa apenas link de Instagram/cardapio generico e use isso como gancho natural para oferecer ajuda.\"},{\"role\":\"user\",\"content\":\"Empresa: {{ $json.title }} | Segmento: {{ $json.type }} | Endereco: {{ $json.address }} | Site atual: {{ $json.website || 'Nao possui site' }} | Nota no Google: {{ $json.rating || 'Sem nota' }} ({{ $json.ratingCount || 0 }} avaliacoes).\"}]}\n",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 2,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "7d16a18e-1eae-4b6c-942b-80b68a2703c8",
+      "name": "IA GROQ API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1000,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "empresa",
+              "stringValue": "={{ $('Limit').item.json.title }}"
+            },
+            {
+              "name": "telefone",
+              "stringValue": "={{ $('Limit').item.json.phoneNumber }}"
+            },
+            {
+              "name": "site",
+              "stringValue": "={{ $('Limit').item.json.website || 'Sem site' }}"
+            },
+            {
+              "name": "mensagem",
+              "stringValue": "={{ $json.choices[0].message.content }}"
+            },
+            {
+              "name": "link_whatsapp",
+              "stringValue": "=https://wa.me/{{ $('Limit').item.json.phoneNumber.replace(/\\D/g, '') }}?text={{ encodeURIComponent($json.choices[0].message.content) }}\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2e5cc89-65d2-4ab5-b114-56bd1a19b622",
+      "name": "Dados da Empresa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [
+        1180,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appXoanvTgsDTfJyz",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tbltJDiobTvxSjv9i",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Valor Estimado": 0,
+            "Lead": "={{ $json.empresa }}",
+            "Status": "Novo",
+            "Telefone": "={{ $json.telefone }}",
+            "Mensagem IA": "={{ $json.mensagem }}",
+            "Observações": "=Site atual: {{ $json.site }} | Nicho: {{ $('Edit Fields').item.json.nicho }} - {{ $('Edit Fields').item.json.cidade }}",
+            "Link WhatsApp": "={{ $json.link_whatsapp }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Lead",
+              "displayName": "Lead",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Vendedor",
+              "displayName": "Vendedor",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Etapa do Funil",
+              "displayName": "Etapa do Funil",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Novo",
+                  "value": "Novo"
+                },
+                {
+                  "name": "Contatado",
+                  "value": "Contatado"
+                },
+                {
+                  "name": "Em conversa",
+                  "value": "Em conversa"
+                },
+                {
+                  "name": "Qualificado",
+                  "value": "Qualificado"
+                },
+                {
+                  "name": "Desqualificado",
+                  "value": "Desqualificado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefone",
+              "displayName": "Telefone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Mensagem IA",
+              "displayName": "Mensagem IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Link WhatsApp",
+              "displayName": "Link WhatsApp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Data Abordagem",
+              "displayName": "Data Abordagem",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Próximo Follow-up",
+              "displayName": "Próximo Follow-up",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Valor Estimado",
+              "displayName": "Valor Estimado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Observações",
+              "displayName": "Observações",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interações",
+              "displayName": "Interações",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "41b722b0-90ce-4e92-abdd-5d6fa760cfd6",
+      "name": "Airtable",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        440
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ynd4W0G4SZqvo8Kc",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "body": {
+            "estado": "RJ",
+            "cidade": "Duque de Caxias",
+            "segmento": "Alimentação",
+            "nicho": "Hamburgueria"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Server Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Server Maps": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "IA GROQ API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IA GROQ API": {
+      "main": [
+        [
+          {
+            "node": "Dados da Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dados da Empresa": {
+      "main": [
+        [
+          {
+            "node": "Airtable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3cdde386-d3d5-4c01-8012-0318ff5d23e8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee82420020d8a783cbadacb901294af9757ac7decd4c2ee1226c51161cd49997"
+  },
+  "id": "zGFBYQAIvenEFRZH",
+  "tags": []
+}
