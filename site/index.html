@@ -4,80 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Delta • Motor de Prospecção B2B | Orderly</title>
-  <!-- Favicon SVG Exclusivo Delta -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M32 12L52 48H12L32 12Z' fill='none' stroke='url(%23g)' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%2310b981'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M32 12L52 48H12L32 12Z' fill='none' stroke='%2310b981' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%2306b6d4'/%3E%3C/svg%3E" />
   <script src="https://tailwindcss.com"></script>
   <style>
-    @keyframes pulseGrid {
-      0%, 100% { opacity: 0.15; }
-      50% { opacity: 0.35; }
-    }
-    @keyframes scanline {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(400%); }
-    }
-    @keyframes floatNode {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
     .bg-cyber-grid {
       background-size: 36px 36px;
-      background-image: 
-        linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+      background-image: linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
     }
-    .splash-fade-out {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.65s ease-out;
-    }
+    .splash-fade-out { opacity: 0; pointer-events: none; transition: opacity 0.6s ease-out; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen bg-cyber-grid relative selection:bg-emerald-500 selection:text-slate-950">
+<body class="bg-slate-950 text-slate-100 min-h-screen bg-cyber-grid relative">
 
-  <!-- EFEITO DIGITAL DE ABERTURA (SPLASH SCREEN) -->
   <div id="digitalSplash" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
-    <div class="relative w-28 h-28 flex items-center justify-center mb-6">
-      <!-- Anéis de Radar -->
+    <div class="relative w-24 h-24 flex items-center justify-center mb-5">
       <div class="absolute inset-0 rounded-full border border-emerald-500/30 animate-ping"></div>
-      <div class="absolute inset-2 rounded-full border border-cyan-500/40 animate-pulse"></div>
-      <!-- Logo Delta -->
-      <svg class="w-16 h-16 relative z-10" viewBox="0 0 64 64" fill="none">
-        <defs>
-          <linearGradient id="deltaGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#10b981"/>
-            <stop offset="100%" stop-color="#06b6d4"/>
-          </linearGradient>
-        </defs>
-        <path d="M32 10L54 50H10L32 10Z" stroke="url(#deltaGrad)" stroke-width="4.5" stroke-linejoin="round"/>
-        <circle cx="32" cy="36" r="4.5" fill="#10b981"/>
-        <circle cx="32" cy="10" r="3" fill="#06b6d4"/>
-        <circle cx="54" cy="50" r="3" fill="#10b981"/>
-        <circle cx="10" cy="50" r="3" fill="#10b981"/>
+      <svg class="w-14 h-14 relative z-10" viewBox="0 0 64 64" fill="none">
+        <path d="M32 10L54 50H10L32 10Z" stroke="#10b981" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="32" cy="36" r="4.5" fill="#06b6d4"/>
       </svg>
     </div>
-
-    <div class="text-center max-w-md space-y-3">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-        INITIALIZING DELTA ENGINE v2.0
-      </div>
-      <h2 class="text-xl font-bold tracking-tight text-white">Conectando Radar de Leads & Publicações IA</h2>
-      <div class="flex items-center justify-center gap-3 text-xs font-mono text-slate-400 pt-1">
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-emerald-400">Maps Scraper</span>
-        <span>→</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-cyan-400">Copy IA</span>
-        <span>→</span>
-        <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-emerald-400">WhatsApp Direct</span>
-      </div>
+    <div class="text-center space-y-2">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> INITIALIZING DELTA ENGINE v2.0
+      </span>
+      <h2 class="text-lg font-bold text-white">Conectando Radar de Leads & Publicações IA</h2>
+      <p class="text-xs font-mono text-slate-400">Maps Scraper → Copy IA → WhatsApp Direct</p>
     </div>
   </div>
 
-  <!-- HEADER PRINCIPAL -->
-  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+  <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 border border-emerald-500/30 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 border border-emerald-500/30 flex items-center justify-center">
           <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
             <path d="M32 10L54 50H10L32 10Z" stroke="#10b981" stroke-width="5" stroke-linejoin="round"/>
             <circle cx="32" cy="36" r="4.5" fill="#06b6d4"/>
@@ -85,60 +44,45 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-bold text-lg tracking-tight text-white">Delta</span>
+            <span class="font-bold text-lg text-white">Delta</span>
             <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Orderly B2B</span>
           </div>
           <p class="text-xs text-slate-400">Extração Inteligente & Abordagem Automática</p>
         </div>
       </div>
-
       <a href="https://airtable.com" target="_blank" rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-slate-700 px-3.5 py-2 rounded-lg transition">
-        <span>Abrir CRM Completo</span>
-        <span>↗</span>
+        class="text-xs font-medium bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-slate-700 px-3.5 py-2 rounded-lg transition">
+        Abrir CRM Completo ↗
       </a>
     </div>
   </header>
 
-  <!-- CONTEÚDO PRINCIPAL -->
   <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-    
-    <!-- COLUNA ESQUERDA: FORMULÁRIO DE BUSCA -->
     <section class="lg:col-span-5">
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-        <div class="mb-5">
-          <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">● Radar Ativo</span>
-          <h1 class="text-xl font-bold mt-1 text-white">Nova Busca de Leads</h1>
-          <p class="text-slate-400 text-xs mt-1">Extraia empresas reais, gere mensagens personalizadas e aborde em 1 clique.</p>
-        </div>
+        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">● Radar Ativo</span>
+        <h1 class="text-xl font-bold mt-1 text-white">Nova Busca de Leads</h1>
+        <p class="text-slate-400 text-xs mt-1 mb-5">Extraia empresas reais, gere mensagens personalizadas e aborde em 1 clique.</p>
 
         <form id="prospectForm" class="space-y-4">
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1">Estado (UF)</label>
-              <select id="estado" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
-                <option value="RJ" selected>RJ</option>
-                <option value="SP">SP</option>
-                <option value="MG">MG</option>
-                <option value="ES">ES</option>
-                <option value="PR">PR</option>
-                <option value="SC">SC</option>
-                <option value="RS">RS</option>
-                <option value="BA">BA</option>
-                <option value="GO">GO</option>
-                <option value="DF">DF</option>
+              <select id="estado" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm">
+                <option value="RJ" selected>RJ</option><option value="SP">SP</option><option value="MG">MG</option>
+                <option value="ES">ES</option><option value="PR">PR</option><option value="SC">SC</option>
+                <option value="RS">RS</option><option value="BA">BA</option><option value="GO">GO</option><option value="DF">DF</option>
               </select>
             </div>
             <div class="col-span-2">
               <label class="block text-xs font-medium text-slate-300 mb-1">Cidade / Bairro</label>
-              <input type="text" id="cidade" placeholder="Ex: Duque de Caxias, Bangu..." required
-                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+              <input type="text" id="cidade" placeholder="Ex: Duque de Caxias, Bangu..." required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm" />
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Segmento Geral</label>
-            <select id="segmento" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500">
+            <select id="segmento" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm">
               <option value="Alimentação & Gastronomia">Alimentação & Gastronomia</option>
               <option value="Saúde & Clínicas">Saúde & Clínicas</option>
               <option value="Beleza & Estética">Beleza & Estética</option>
@@ -151,29 +95,81 @@
 
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Nicho Específico</label>
-            <input type="text" id="nicho" placeholder="Ex: Hamburgueria, Dentista, Bazar, Oficina..." required
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-500" />
+            <input type="text" id="nicho" placeholder="Ex: Hamburgueria, Dentista, Bazar, Oficina..." required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm" />
           </div>
 
-          <button type="submit" id="btnSubmit"
-            class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-lg transition cursor-pointer shadow-lg shadow-emerald-500/20">
+          <button type="submit" id="btnSubmit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-lg transition cursor-pointer">
             Buscar 10 Leads & Gerar Mensagens
           </button>
         </form>
 
-        <!-- BARRA DE PROGRESSO AO VIVO -->
-        <div id="progressContainer" class="hidden mt-6 pt-5 border-t border-slate-800 space-y-2.5">
-          <div class="flex justify-between items-center text-xs">
-            <span id="progressLabel" class="text-emerald-400 font-medium animate-pulse">Iniciando varredura no Google Maps...</span>
+        <div id="progressContainer" class="hidden mt-6 pt-5 border-t border-slate-800 space-y-2">
+          <div class="flex justify-between text-xs">
+            <span id="progressLabel" class="text-emerald-400 font-medium">Iniciando varredura no Google Maps...</span>
             <span id="progressPercent" class="font-mono text-slate-400">10%</span>
           </div>
           <div class="w-full bg-slate-950 rounded-full h-2.5 overflow-hidden border border-slate-800">
-            <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full rounded-full transition-all duration-500" style="width: 10%"></div>
+            <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full transition-all duration-500" style="width: 10%"></div>
           </div>
-          <p class="text-[11px] text-slate-500">A IA está analisando cada empresa e escrevendo abordagens individuais (~30s).</p>
         </div>
 
-        <div id="statusBox" class="hidden mt-5 p-3.5 rounded-lg text-xs border"></div>
+        <div id="statusBox" class="hidden mt-4 p-3 rounded-lg text-xs border"></div>
       </div>
     </section>
 
+    <section class="lg:col-span-7 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">Leads Capturados Nesta Sessão</h2>
+          <p class="text-xs text-slate-400">Clique no botão verde para abrir o WhatsApp Web já com a mensagem pronta.</p>
+        </div>
+        <span id="leadsCounter" class="text-xs font-mono bg-slate-900 border border-slate-800 px-3 py-1 rounded-full text-slate-300">0 leads</span>
+      </div>
+
+      <div id="emptyState" class="bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-10 text-center">
+        <p class="text-sm font-medium text-slate-300">Nenhuma busca disparada agora</p>
+        <p class="text-xs text-slate-500 mt-1">Preencha o formulário ao lado para extrair 10 empresas reais e abordar direto por aqui.</p>
+      </div>
+
+      <div id="leadsGrid" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const WEBHOOK_URL = "https://orderly.tec.br";
+    setTimeout(() => { document.getElementById("digitalSplash")?.classList.add("splash-fade-out"); }, 1600);
+
+    const form = document.getElementById("prospectForm");
+    const btn = document.getElementById("btnSubmit");
+    const statusBox = document.getElementById("statusBox");
+    const progressContainer = document.getElementById("progressContainer");
+    const progressBar = document.getElementById("progressBar");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressPercent = document.getElementById("progressPercent");
+    let timer;
+
+    function startProgress() {
+      progressContainer.classList.remove("hidden");
+      let pct = 10;
+      progressBar.style.width = pct + "%";
+      progressPercent.textContent = pct + "%";
+      timer = setInterval(() => {
+        if (pct < 94) {
+          pct += 4;
+          progressBar.style.width = pct + "%";
+          progressPercent.textContent = pct + "%";
+          if (pct > 30) progressLabel.textContent = "IA analisando presença digital e escrevendo mensagens...";
+          if (pct > 70) progressLabel.textContent = "Salvando no CRM e preparando links do WhatsApp...";
+        }
+      }, 1200);
+    }
+
+    function renderLeads(items) {
+      if (!Array.isArray(items) || !items.length) return;
+      document.getElementById("emptyState").classList.add("hidden");
+      const grid = document.getElementById("leadsGrid");
+      grid.innerHTML = "";
+      document.getElementById("leadsCounter").textContent = `${items.length} leads prontos`;
+
+      items.forEach((raw, i) => {
+        const d = raw.fields || raw;
