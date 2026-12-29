@@ -3,175 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Delta • Motor de Prospecção B2B | Orderly</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23020617'/%3E%3Cpath d='M32 12L52 48H12L32 12Z' fill='none' stroke='%2310b981' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='35' r='4' fill='%2306b6d4'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <script src="https://tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <title>Delta B2B • Orderly</title>
   <style>
-    .bg-cyber-grid {
-      background-size: 32px 32px;
-      background-image:
-        linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #020617; color: #f1f5f9; min-height: 100vh; }
+    header { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #10b981; }
+    .brand span { font-size: 12px; color: #94a3b8; font-weight: 400; }
+    .crm-btn { background: #1e293b; color: #34d399; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 600; }
+    .crm-btn:hover { background: #334155; }
+    main { max-width: 1120px; margin: 32px auto; padding: 0 16px; display: grid; grid-template-columns: 380px 1fr; gap: 28px; }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 24px; }
+    h1 { font-size: 18px; margin-bottom: 6px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 20px; line-height: 1.4; }
+    .row { display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 6px; }
+    input, select { width: 100%; background: #020617; border: 1px solid #334155; color: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #10b981; }
+    button[type="submit"] { width: 100%; background: #10b981; color: #020617; font-weight: 700; border: none; padding: 12px; border-radius: 8px; font-size: 14px; cursor: pointer; margin-top: 4px; }
+    button[type="submit"]:hover { background: #34d399; }
+    button[type="submit"]:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: 12px; line-height: 1.4; display: none; }
+    .status.ok { display: block; background: rgba(6, 78, 59, 0.4); border: 1px solid #065f46; color: #6ee7b7; }
+    .status.err { display: block; background: rgba(127, 29, 29, 0.4); border: 1px solid #991b1b; color: #fca5a5; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .panel-head h2 { font-size: 18px; }
+    .badge { font-size: 12px; background: #0f172a; border: 1px solid #1e293b; color: #34d399; padding: 4px 12px; border-radius: 999px; }
+    .empty { background: rgba(15, 23, 42, 0.5); border: 1px dashed #334155; border-radius: 14px; padding: 48px 20px; text-align: center; font-size: 13px; color: #94a3b8; }
+    .lead { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 12px; }
+    .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .lead h3 { font-size: 15px; color: #fff; }
+    .lead-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .lead-msg { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; font-size: 13px; color: #cbd5e1; white-space: pre-line; line-height: 1.5; margin-bottom: 12px; }
+    .lead-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-copy { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .btn-wa { background: #10b981; color: #020617; text-decoration: none; font-weight: 600; padding: 7px 14px; border-radius: 6px; font-size: 12px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen bg-cyber-grid font-sans antialiased">
-
-  <header class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-500/10 shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none">
-            <path d="M32 10L54 50H10L32 10Z" stroke="#10b981" stroke-width="5" stroke-linejoin="round"/>
-            <circle cx="32" cy="36" r="4.5" fill="#06b6d4"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-lg text-white tracking-tight">Delta</span>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Orderly B2B</span>
-          </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Maps Scraper → Copy IA → WhatsApp Direct</p>
-        </div>
-      </div>
-
-      <a href="https://airtable.com" target="_blank" rel="noopener noreferrer"
-        class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-emerald-400 border border-slate-700 hover:border-emerald-500/50 px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shrink-0">
-        <span>Abrir CRM de Leads</span>
-        <span>↗</span>
-      </a>
-    </div>
+<body>
+  <header>
+    <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
+    <a id="crmLink" href="#" target="_blank" rel="noopener noreferrer" class="crm-btn">Abrir CRM Airtable ↗</a>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-    <!-- Formulário Lateral -->
-    <section class="lg:col-span-5">
-      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-6 shadow-2xl sticky top-24">
-        <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
-          <span class="relative flex h-2 w-2">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-          </span>
-          <span>Radar de Prospecção Ativo</span>
-        </div>
-        <h1 class="text-xl font-bold mt-2 text-white">Nova Busca de Leads</h1>
-        <p class="text-slate-400 text-xs mt-1 mb-5 leading-relaxed">
-          Busque empresas reais no Google Maps, gere abordagens personalizadas com IA e envie direto ao CRM.
-        </p>
+  <main>
+    <section class="card" style="height: fit-content;">
+      <h1>Nova Busca de Leads</h1>
+      <p class="sub">Busque empresas reais no Maps, gere abordagens com IA e envie ao Airtable.</p>
 
-        <form id="prospectForm" class="space-y-4">
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label for="estado" class="block text-xs font-medium text-slate-300 mb-1.5">Estado (UF)</label>
-              <select id="estado" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
-                <option value="RJ" selected>RJ</option>
-                <option value="SP">SP</option>
-                <option value="MG">MG</option>
-                <option value="ES">ES</option>
-                <option value="PR">PR</option>
-                <option value="SC">SC</option>
-                <option value="RS">RS</option>
-                <option value="BA">BA</option>
-                <option value="GO">GO</option>
-                <option value="DF">DF</option>
-              </select>
-            </div>
-            <div class="col-span-2">
-              <label for="cidade" class="block text-xs font-medium text-slate-300 mb-1.5">Cidade / Bairro</label>
-              <input type="text" id="cidade" placeholder="Ex: Duque de Caxias, Bangu..." required
-                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-            </div>
-          </div>
-
-          <div>
-            <label for="segmento" class="block text-xs font-medium text-slate-300 mb-1.5">Segmento Geral</label>
-            <select id="segmento" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
-              <option value="Alimentação">Alimentação &amp; Gastronomia</option>
-              <option value="Saúde">Saúde &amp; Clínicas</option>
-              <option value="Beleza e Estética">Beleza &amp; Estética</option>
-              <option value="Serviços Locais">Serviços &amp; Oficinas</option>
-              <option value="Comércio e Varejo">Comércio &amp; Lojas</option>
-              <option value="Imobiliário e Construção">Imobiliário &amp; Construção</option>
-              <option value="Escritórios e Consultoria">Escritórios &amp; Consultoria</option>
+      <form id="prospectForm">
+        <div class="row">
+          <div class="field">
+            <label for="estado">UF</label>
+            <select id="estado">
+              <option value="RJ" selected>RJ</option>
+              <option value="SP">SP</option>
+              <option value="MG">MG</option>
+              <option value="ES">ES</option>
+              <option value="PR">PR</option>
+              <option value="SC">SC</option>
+              <option value="RS">RS</option>
+              <option value="BA">BA</option>
+              <option value="GO">GO</option>
+              <option value="DF">DF</option>
             </select>
           </div>
-
-          <div>
-            <label for="nicho" class="block text-xs font-medium text-slate-300 mb-1.5">Nicho Específico</label>
-            <input type="text" id="nicho" placeholder="Ex: Hamburgueria, Dentista, Oficina..." required
-              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
-          </div>
-
-          <button type="submit" id="btnSubmit"
-            class="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-bold py-3 px-4 rounded-lg transition shadow-lg shadow-emerald-500/20 cursor-pointer flex items-center justify-center gap-2">
-            <span>Buscar 10 Leads &amp; Gerar Mensagens</span>
-          </button>
-        </form>
-
-        <!-- Barra de Progresso -->
-        <div id="progressWrap" class="hidden mt-5 pt-4 border-t border-slate-800 space-y-2">
-          <div class="flex justify-between text-xs">
-            <span id="progressText" class="text-emerald-400 font-medium">Conectando ao motor n8n...</span>
-            <span id="progressPct" class="font-mono text-slate-400">15%</span>
-          </div>
-          <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
-            <div id="progressBar" class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-full transition-all duration-500" style="width: 15%"></div>
+          <div class="field">
+            <label for="cidade">Cidade / Bairro</label>
+            <input id="cidade" type="text" required placeholder="Ex: Duque de Caxias" />
           </div>
         </div>
 
-        <!-- Caixa de Status / Erro -->
-        <div id="statusBox" class="hidden mt-4 p-3.5 rounded-lg text-xs border leading-relaxed"></div>
-      </div>
+        <div class="field">
+          <label for="segmento">Segmento</label>
+          <select id="segmento">
+            <option value="Alimentação">Alimentação</option>
+            <option value="Saúde">Saúde &amp; Clínicas</option>
+            <option value="Beleza">Beleza &amp; Estética</option>
+            <option value="Serviços">Serviços &amp; Oficinas</option>
+            <option value="Comércio">Comércio &amp; Lojas</option>
+            <option value="Construção">Imobiliário &amp; Construção</option>
+            <option value="Consultoria">Escritórios &amp; Consultoria</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nicho">Nicho Específico</label>
+          <input id="nicho" type="text" required placeholder="Ex: Dentista, Hamburgueria, Oficina..." />
+        </div>
+
+        <button id="btnSubmit" type="submit">Buscar 10 Leads &amp; Gerar Mensagens</button>
+      </form>
+
+      <div id="statusBox" class="status"></div>
     </section>
 
-    <!-- Lista de Resultados -->
-    <section class="lg:col-span-7 space-y-4">
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <h2 class="text-lg font-bold text-white">Painel de Execução &amp; Leads</h2>
-          <p class="text-xs text-slate-400">Os contatos extraídos são enviados ao Airtable e exibidos abaixo.</p>
-        </div>
-        <span id="counterBadge" class="text-xs font-mono bg-slate-900 border border-slate-800 px-3 py-1 rounded-full text-emerald-400 shrink-0">
-          Pronto
-        </span>
+    <section>
+      <div class="panel-head">
+        <h2>Leads Gerados</h2>
+        <span id="counterBadge" class="badge">Pronto</span>
       </div>
-
-      <div id="emptyState" class="bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl p-12 text-center space-y-2">
-        <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto mb-3 text-emerald-400">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
-        </div>
-        <p class="text-sm font-semibold text-slate-200">Aguardando nova pesquisa</p>
-        <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-          Preencha os campos ao lado para iniciar a varredura. Todos os leads gerados ficam salvos automaticamente no seu CRM Airtable.
-        </p>
+      <div id="leadsList">
+        <div class="empty">Preencha os campos ao lado para iniciar a busca.</div>
       </div>
-
-      <div id="leadsList" class="space-y-4"></div>
     </section>
   </main>
 
   <script>
-    // URL de produção do seu Webhook no n8n (certifique-se de que o workflow esteja ACTIVE)
-    const WEBHOOK_URL = "https://orderly.tec.br";
+    const proto = "https://";
+    const WEBHOOK_URL = proto + "n8n1.orderly.tec.br/webhook/prospect";
+    const CRM_URL = proto + "https://airtable.com";
+    document.getElementById("crmLink").href = CRM_URL;
 
     const form = document.getElementById("prospectForm");
     const btn = document.getElementById("btnSubmit");
     const statusBox = document.getElementById("statusBox");
-    const progressWrap = document.getElementById("progressWrap");
+    const leadsList = document.getElementById("leadsList");
+    const counterBadge = document.getElementById("counterBadge");
+
+    function setStatus(msg, isError) {
+      statusBox.className = "status " + (isError ? "err" : "ok");
+      statusBox.textContent = msg;
+    }
+
+    function createCard(raw, idx) {
+      const d = raw.fields || raw;
+      const nome = d.Lead || d.empresa || "Empresa";
+      const tel = d.Telefone || d.telefone || "";
+      const msg = (d["Mensagem IA"] || d.mensagem || "").trim();
+      const obs = d["Observações"] || d.site || "";
+      const clean = tel.replace(/\D/g, "");
+      const waNum = clean.startsWith("55") ? clean : "55" + clean;
+      const waUrl = d["Link WhatsApp"] || d.link_whatsapp || (proto + "wa.me/" + waNum + "?text=" + encodeURIComponent(msg));
+
+      const card = document.createElement("div");
+      card.className = "lead";
+
+      const top = document.createElement("div");
+      top.className = "lead-top";
+
+      const info = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = "#" + (idx + 1) + " " + nome;
+
+      const sub = document.createElement("div");
+      sub.className = "lead-meta";
+      sub.textContent = tel + (obs ? " • " + obs : "");
+
+      info.append(title, sub);
+      top.appendChild(info);
+
+      const body = document.createElement("div");
+      body.className = "lead-msg";
+      body.textContent = msg;
+
+      const actions = document.createElement("div");
+      actions.className = "lead-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-copy";
+      copyBtn.textContent = "Copiar texto";
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(msg);
+        copyBtn.textContent = "Copiado!";
+        setTimeout(() => { copyBtn.textContent = "Copiar texto"; }, 1500);
+      };
+
+      const waLink = document.createElement("a");
+      waLink.href = waUrl;
+      waLink.target = "_blank";
+      waLink.rel = "noopener noreferrer";
+      waLink.className = "btn-wa";
+      waLink.textContent = "Chamar no WhatsApp ↗";
+
+      actions.append(copyBtn, waLink);
+      card.append(top, body, actions);
+      return card;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      counterBadge.textContent = "Buscando...";
+      setStatus("Consultando Google Maps e gerando mensagens com IA...", false);
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            estado: document.getElementById("estado").value,
+            cidade: document.getElementById("cidade").value.trim(),
+            segmento: document.getElementById("segmento").value,
+            nicho: document.getElementById("nicho").value.trim()
+          })
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
