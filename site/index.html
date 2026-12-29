@@ -204,3 +204,20 @@
 
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
+const list = Array.isArray(data) ? data : (data && Array.isArray(data.data) ? data.data : new Array());
+leadsList.innerHTML = "";
+if (!list.length) {
+counterBadge.textContent = "0 leads";
+setStatus("Nenhum lead com telefone foi encontrado nessa busca.", true);
+return;
+}
+list.forEach((item, i) => leadsList.appendChild(createCard(item, i)));
+counterBadge.textContent = list.length + " leads";
+setStatus(list.length + " leads salvos no Airtable e carregados abaixo.", false);
+} catch (err) {
+counterBadge.textContent = "Erro";
+setStatus("Erro ao conectar no n8n (" + err.message + "). Confira se o workflow está Active e sem bloqueio do Cloudflare Access em /webhook/*.", true);
+} finally {
+btn.disabled = false;
+}
+});
