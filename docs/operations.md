@@ -44,11 +44,11 @@ Ordem versionada:
 5. `0005_daily_quota_enforcement.sql`
 6. `0006_tenant_update_guards.sql`
 
-Em pushes para `main`, o comando `wrangler d1 migrations list` lista as migrations ainda não aplicadas. O job exige que `0001_initial_schema.sql` e `0002_auth_rate_limits.sql` não apareçam nessa lista; se qualquer uma estiver pendente, interrompe o deploy antes de executar SQL. Depois da verificação, aplica somente as migrations pendentes e publica o Worker.
+Em pushes para `main`, o comando `wrangler d1 migrations list` lista as migrations ainda não aplicadas. O job aplica somente as migrations pendentes. As migrations iniciais `0001` e `0002` usam `CREATE TABLE IF NOT EXISTS` e `CREATE INDEX IF NOT EXISTS`, preservando tabelas e índices já existentes; o histórico do Wrangler passa a registrar a aplicação para que as migrations seguintes sejam controladas normalmente.
 
 O deploy automatizado requer os secrets GitHub `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O token precisa de permissões D1 Edit e Workers Scripts Edit. Os dois secrets de integração são configurados diretamente no Worker Cloudflare, conforme a seção acima. Depois do deploy, executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
 
-Não recriar o banco e não executar SQL manualmente em produção. A verificação de linha de base foi adicionada ao deploy para evitar reaplicar migrations iniciais em um banco sem histórico reconhecido.
+Não recriar o banco e não executar SQL manualmente em produção. As migrations iniciais são idempotentes para permitir registrar a linha de base em um D1 já provisionado sem recriar nem apagar tabelas existentes.
 
 ## Rotas
 
