@@ -135,3 +135,64 @@ export async function failExtractionJob(db, tenantId, jobId, message) {
   if (existing.state === "failed") return {ok: true, changed: false, job: existing};
   return {ok: false, code: "INVALID_STATE", job: existing};
 }
+
+
+import { normalizeBrazilianPhone } from "./lead-utils.js";
+
+export async function getExtractionJob(db, tenantId, jobId) {
+  return db.prepare("SELECT * FROM extraction_jobs WHERE tenant_id = ? AND id = ? LIMIT 1")
+    .bind(tenantId, jobId).first();
+}
+
+/**
+ * Called only after validating the private n8n callback secret.
+ * Tenant ownership is resolved from the stored job, never from callback input.
+ */
+export async function persistExtractionResults(db, jobId, leads) {
+  if (typeof jobId !== "string" || !Array.isArray(leads) || leads.length > 10) {
+    return {ok: false, code: "INVALID_CALLBACK"};
+  }
+
+  const job = await db.prepare("SELECT * FROM extraction_jobs WHERE id = ? LIMIT 1").bind(jobId).first();
+  if (!job) return {ok: false, code: "NOT_FOUND"};
+  if (job.state === "completed") return {ok: true, duplicate: true, job};
+  if (job.state !== "processing") return {ok: false, code: "INVALID_STATE"};
+
+  const statements = [];
+  for (const item of leads) {
+    const businessName = clean(item?.businessName, 200);
+    const phone = clean(item?.phone, 40);
+    const phoneE164 = normalizeBrazilianPhone(phone);
+    if (!businessName || !phoneE164) continue;
+
+    const rating = Number.isFinite(Number(item.rating)) ? Number(item.rating) : null;
+    const reviewCount = Number.isInteger(Number(item.reviewCount)) && Number(item.reviewCount) >= 0
+      ? Number(item.reviewCount) : null;
+
+    statements.push(db.prepare(`
+      INSERT INTO leads (
+        id, tenant_id, extraction_job_id, business_name, phone, phone_e164,
+        city, state_code, segment, niche, website_url, digital_gap, pitch,
+        source, source_payload_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'google_maps', ?)
+      ON CONFLICT(tenant_id, phone_e164) DO NOTHING
+    `).bind(
+      crypto.randomUUID(), job.tenant_id, job.id, businessName, phone, phoneE164,
+      job.city, job.state_code, job.segment, job.niche,
+      clean(item.website, 500) || null,
+      clean(item.digitalGap, 500) || null,
+      clean(item.message, 2000) || null,
+      JSON.stringify({rating, reviewCount})
+    ));
+  }
+
+  let inserted = 0;
+  if (statements.length) {
+    const results = await db.batch(statements);
+    inserted = results.reduce((total, result) => total + (result.meta?.changes || 0), 0);
+  }
+
+  const completed = await completeExtractionJob(db, job.tenant_id, job.id, inserted);
+  if (!completed.ok) return completed;
+  return {ok: true, inserted, job: completed.job};
+}
