@@ -75,3 +75,17 @@ As migrations estão versionadas e ainda não foram aplicadas ao D1 remoto. A ap
 O módulo recebe `tenantId` e `requestedByUserId` de contexto confiável do servidor. Não deve ser chamado com esses campos copiados diretamente do corpo HTTP.
 
 A chamada do Worker para o webhook n8n e o callback autenticado de resultados ainda dependem da rota autenticada e da configuração de segredo de serviço. O frontend atual continua no fluxo legado até essa integração ser concluída; não houve alteração no workflow ativo do n8n.
+
+
+## Integração funcional versionada
+
+- `POST /api/prospect` exige sessão, usa o tenant ativo da sessão e exige `Idempotency-Key`.
+- O Worker cria e reivindica o job no D1 e dispara o webhook n8n sem bloquear a resposta HTTP.
+- O webhook n8n valida `DELTA_WEBHOOK_SECRET` antes de consultar Serper.
+- O fluxo existente continua gravando no Airtable.
+- Ao final, o n8n agrupa os leads e chama `/api/internal/n8n/callback` com `DELTA_CALLBACK_SECRET`.
+- O callback resolve o tenant pelo job persistido, normaliza telefone, faz inserção idempotente no D1 e conclui o job.
+- A interface acompanha `GET /api/prospect/:jobId` e exibe os registros do D1.
+- Se a validação do segredo do webhook falhar, o n8n reporta a falha ao callback para não deixar o job indefinidamente em processamento.
+
+A exportação do workflow está versionada. Ela precisa ser atualizada na instância n8n e receber as variáveis de ambiente descritas em `docs/operations.md`; editar o JSON no Git não altera automaticamente a instância ativa.
