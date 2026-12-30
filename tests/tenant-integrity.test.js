@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 const schema = readFileSync(new URL("../migrations/0001_initial_schema.sql", import.meta.url), "utf8");
 const guards = readFileSync(new URL("../migrations/0003_tenant_integrity.sql", import.meta.url), "utf8");
 const actorGuards = readFileSync(new URL("../migrations/0004_tenant_actor_integrity.sql", import.meta.url), "utf8");
+const quotaGuards = readFileSync(new URL("../migrations/0005_daily_quota_enforcement.sql", import.meta.url), "utf8");
 
 function fixture() {
   const db = new DatabaseSync(":memory:");
@@ -13,6 +14,7 @@ function fixture() {
   db.exec(schema);
   db.exec(guards);
   db.exec(actorGuards);
+  db.exec(quotaGuards);
   db.exec(`
     INSERT INTO users(id,email,name,password_hash) VALUES
       ('u-a','a@example.test','A','hash'),
@@ -67,18 +69,20 @@ test("follow-up não pode relacionar lead de outro tenant", () => {
   db.close();
 });
 
-test("cota impede mais de um job ou dez leads no mesmo dia", () => {
+test("cota diária impede segundo job e décimo primeiro lead", () => {
   const db = fixture();
-  db.exec(`
-    INSERT INTO daily_usage(tenant_id,usage_date,jobs_count,leads_count)
-    VALUES ('t-a','2026-12-29',1,10);
-  `);
+  const day = db.prepare("SELECT date('now') AS day").get().day;
+  db.prepare("UPDATE daily_usage SET leads_count=10 WHERE tenant_id='t-a' AND usage_date=?").run(day);
+
   assert.throws(() => db.exec(`
-    UPDATE daily_usage SET jobs_count=2 WHERE tenant_id='t-a' AND usage_date='2026-12-29';
-  `), /daily tenant usage limit exceeded/);
+    INSERT INTO extraction_jobs(id,tenant_id,requested_by_user_id,state_code,city,segment,niche,idempotency_key)
+    VALUES ('j-second','t-a','u-a','RJ','Rio','Serviços','Oficina','request-second');
+  `), /daily extraction limit exceeded/);
+
   assert.throws(() => db.exec(`
-    UPDATE daily_usage SET leads_count=11 WHERE tenant_id='t-a' AND usage_date='2026-12-29';
-  `), /daily tenant usage limit exceeded/);
+    INSERT INTO leads(id,tenant_id,extraction_job_id,business_name,phone,phone_e164)
+    VALUES ('l-eleven','t-a','j-a','Empresa 11','21976620149','5521976620149');
+  `), /daily lead limit exceeded/);
   db.close();
 });
 
