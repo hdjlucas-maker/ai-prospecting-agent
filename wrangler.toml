@@ -1,14 +1,9 @@
 name = "delta-orderly"
-main = "src/index.js"
 compatibility_date = "2026-12-29"
+pages_build_output_dir = "./site"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "delta-db"
 database_id = "345e8fc1-c1e7-42e4-b066-825257a25b71"
 migrations_dir = "migrations"
-
-[assets]
-directory = "./site"
-binding = "ASSETS"
-run_worker_first = ["/api/*"]
