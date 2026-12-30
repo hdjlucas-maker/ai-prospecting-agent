@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check src/index.js
           node --check src/lead-utils.js
+          node --check src/extraction-jobs.js
           node --check functions/api/health.js
       - name: Run unit and tenant-integrity tests
         run: node --test
