@@ -2,6 +2,7 @@ const ITERATIONS = 310000;
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const COOKIE = "__Host-delta_session";
 const enc = new TextEncoder();
+const DUMMY_HASH = "pbkdf2-sha256$310000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64 = value => Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4)), c => c.charCodeAt(0));
@@ -21,7 +22,7 @@ async function passwordHash(password, salt = random(16), rounds = ITERATIONS) {
 async function verify(password, stored) {
   try {
     const [alg, rounds, salt, expected] = stored.split("$");
-    if (alg !== "pbkdf2-sha256" || Number(rounds) !== ITERATIONS) return false;
+    if (alg !== "pbkdf2-sha256" || !Number.isInteger(Number(rounds)) || Number(rounds) < 310000 || Number(rounds) > 1000000) return false;
     const actual = await passwordHash(password, salt, Number(rounds));
     let diff = actual.length ^ stored.length;
     for (let i = 0; i < actual.length; i++) diff |= actual.charCodeAt(i) ^ stored.charCodeAt(i);
@@ -94,7 +95,8 @@ export async function auth(request, env) {
     return json({ok:true,user:{id:userId,email,name,tenantId}},201,{"Set-Cookie":cookie(token,SESSION_SECONDS)});
   }
   const user=await db.prepare("SELECT u.id,u.email,u.name,u.password_hash,t.tenant_id FROM users u LEFT JOIN tenant_users t ON t.user_id=u.id WHERE u.email=? ORDER BY t.created_at,t.tenant_id LIMIT 1").bind(email).first();
-  if (!user?.password_hash || !await verify(password,user.password_hash)) {
+  const validPassword = await verify(password,user?.password_hash || DUMMY_HASH);
+  if (!user?.password_hash || !validPassword) {
     return json({ok:false,error:"E-mail ou senha inválidos."},401);
   }
   const token=await issue(db,user.id,user.tenant_id);
