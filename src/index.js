@@ -137,7 +137,14 @@ async function n8nCallback(request, env) {
   }
   if (!Array.isArray(input.leads)) return json({ok: false, error: "Callback inválido."}, 400);
 
-  const result = await persistExtractionResults(env.DB, input.jobId, input.leads);
+  let result;
+  try {
+    result = await persistExtractionResults(env.DB, input.jobId, input.leads);
+  } catch (error) {
+    await failExtractionJobById(env.DB, input.jobId, "Falha ao salvar resultados no D1: " + String(error).slice(0, 350));
+    console.error("n8n callback persistence failed", error);
+    return json({ok: false, error: "PERSISTENCE_FAILED"}, 500);
+  }
   if (!result.ok) {
     const status = result.code === "NOT_FOUND" ? 404 : result.code === "INVALID_STATE" ? 409 : 400;
     return json({ok: false, error: result.code}, status);
