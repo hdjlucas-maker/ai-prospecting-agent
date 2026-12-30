@@ -65,7 +65,17 @@ export async function createExtractionJob(db, input) {
   if (!existing) throw new Error("Idempotency record could not be recovered.");
   if (!samePayload(existing, data)) return {ok: false, code: "IDEMPOTENCY_CONFLICT"};
 
-  return {ok: true, created: false, job: existing};
+  if (existing.state === "failed") {
+    const retried = await db.prepare(`
+      UPDATE extraction_jobs
+      SET state = 'queued', error_message = NULL, started_at = NULL, finished_at = NULL
+      WHERE id = ? AND tenant_id = ? AND state = 'failed'
+      RETURNING *
+    `).bind(existing.id, data.tenantId).first();
+    if (retried) return {ok: true, created: false, retry: true, job: retried};
+  }
+
+  return {ok: true, created: false, retry: false, job: existing};
 }
 
 export async function claimExtractionJob(db, tenantId, jobId) {
