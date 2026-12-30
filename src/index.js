@@ -70,7 +70,7 @@ async function startProspection(request, env, ctx) {
     return json({ok: false, error: created.code}, status);
   }
 
-  if (created.created) {
+  if (created.created || created.retry) {
     const claim = await claimExtractionJob(env.DB, session.active_tenant_id, created.job.id);
     if (!claim.ok || !claim.claimed) return json({ok: false, error: "Não foi possível iniciar a prospecção."}, 409);
 
@@ -103,8 +103,9 @@ async function startProspection(request, env, ctx) {
   return json({
     ok: true,
     job: {id: created.job.id, state: created.job.state || "queued"},
-    duplicate: !created.created,
-  }, created.created ? 202 : 200);
+    duplicate: !created.created && !created.retry,
+    retry: !!created.retry,
+  }, created.created || created.retry ? 202 : 200);
 }
 
 async function getProspectionStatus(request, env, jobId) {
