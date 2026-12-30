@@ -196,3 +196,12 @@ export async function persistExtractionResults(db, jobId, leads) {
   if (!completed.ok) return completed;
   return {ok: true, inserted, job: completed.job};
 }
+
+
+export async function failExtractionJobById(db, jobId, message) {
+  const id = clean(jobId, 128);
+  if (!id) return {ok: false, code: "INVALID_REQUEST"};
+  const job = await db.prepare("SELECT tenant_id FROM extraction_jobs WHERE id = ? LIMIT 1").bind(id).first();
+  if (!job) return {ok: false, code: "NOT_FOUND"};
+  return failExtractionJob(db, job.tenant_id, id, message);
+}
