@@ -88,3 +88,22 @@ test("idempotência impede job duplicado no mesmo tenant", () => {
   `), /UNIQUE constraint failed/);
   db.close();
 });
+
+
+test("interação exige usuário membro do mesmo tenant", () => {
+  const db = fixture();
+  assert.throws(() => db.exec(`
+    INSERT INTO lead_interactions(id,tenant_id,lead_id,user_id,notes)
+    VALUES ('i-user-bad','t-a','l-a','u-b','wrong actor');
+  `), /interaction user is not a member/);
+  db.close();
+});
+
+test("follow-up exige usuário membro do mesmo tenant", () => {
+  const db = fixture();
+  assert.throws(() => db.exec(`
+    INSERT INTO followups(id,tenant_id,lead_id,user_id,due_at)
+    VALUES ('f-user-bad','t-a','l-a','u-b','2099-01-01T00:00:00Z');
+  `), /follow-up user is not a member/);
+  db.close();
+});
