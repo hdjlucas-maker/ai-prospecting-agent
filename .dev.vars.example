@@ -1,0 +1,6 @@
+# Local development only. Replace placeholders with test values.
+# Never put real credentials in this file.
+
+# GROQ_API_KEY=
+# ROBOT_API_KEY=
+# CREDENTIALS_KEY=
