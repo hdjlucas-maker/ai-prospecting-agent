@@ -7,6 +7,7 @@ const schema = readFileSync(new URL("../migrations/0001_initial_schema.sql", imp
 const guards = readFileSync(new URL("../migrations/0003_tenant_integrity.sql", import.meta.url), "utf8");
 const actorGuards = readFileSync(new URL("../migrations/0004_tenant_actor_integrity.sql", import.meta.url), "utf8");
 const quotaGuards = readFileSync(new URL("../migrations/0005_daily_quota_enforcement.sql", import.meta.url), "utf8");
+const updateGuards = readFileSync(new URL("../migrations/0006_tenant_update_guards.sql", import.meta.url), "utf8");
 
 function fixture() {
   const db = new DatabaseSync(":memory:");
@@ -15,6 +16,7 @@ function fixture() {
   db.exec(guards);
   db.exec(actorGuards);
   db.exec(quotaGuards);
+  db.exec(updateGuards);
   db.exec(`
     INSERT INTO users(id,email,name,password_hash) VALUES
       ('u-a','a@example.test','A','hash'),
@@ -44,11 +46,9 @@ test("sessão não pode selecionar tenant sem associação do usuário", () => {
 
 test("job não pode ser criado em tenant do qual solicitante não participa", () => {
   const db = fixture();
-  const day = db.prepare("SELECT date('now') AS day").get().day;
-  db.prepare("UPDATE daily_usage SET jobs_count=0 WHERE tenant_id='t-a' AND usage_date=?").run(day);
   assert.throws(() => db.exec(`
     INSERT INTO extraction_jobs(id,tenant_id,requested_by_user_id,state_code,city,segment,niche,idempotency_key)
-    VALUES ('j-bad','t-a','u-b','RJ','Rio','Serviços','Oficina','request-bad');
+    VALUES ('j-bad','t-b','u-a','RJ','Rio','Serviços','Oficina','request-bad');
   `), /job requester is not a member/);
   db.close();
 });
@@ -113,5 +113,29 @@ test("follow-up exige usuário membro do mesmo tenant", () => {
     INSERT INTO followups(id,tenant_id,lead_id,user_id,due_at)
     VALUES ('f-user-bad','t-a','l-a','u-b','2099-01-01T00:00:00Z');
   `), /follow-up user is not a member/);
+  db.close();
+});
+
+
+test("atualização não pode mover interação para outro tenant", () => {
+  const db = fixture();
+  db.exec(`
+    INSERT INTO lead_interactions(id,tenant_id,lead_id,user_id,notes)
+    VALUES ('i-a','t-a','l-a','u-a','valid');
+  `);
+  assert.throws(() => db.exec("UPDATE lead_interactions SET tenant_id='t-b' WHERE id='i-a'"), /interaction lead belongs to another tenant/);
+  db.close();
+});
+
+test("atualização não pode mover lead entre tenants", () => {
+  const db = fixture();
+  assert.throws(() => db.exec("UPDATE leads SET tenant_id='t-b' WHERE id='l-a'"), /lead tenant cannot be changed/);
+  db.close();
+});
+
+test("contadores diários não podem ser reduzidos", () => {
+  const db = fixture();
+  const day = db.prepare("SELECT date('now') AS day").get().day;
+  assert.throws(() => db.prepare("UPDATE daily_usage SET leads_count=0 WHERE tenant_id='t-a' AND usage_date=?").run(day), /daily usage counters cannot decrease/);
   db.close();
 });
