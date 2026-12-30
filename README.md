@@ -39,4 +39,4 @@ Node.js 22:
 - `node --check src/auth.js`
 - `node --check src/extraction-jobs.js`
 
-O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes somente se detectar a linha de base `0001` e `0002`; em seguida publica o Worker. Sem os secrets Cloudflare, o deploy é ignorado.
+O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes somente se `0001` e `0002` não aparecerem como pendentes; em seguida publica o Worker. Sem os secrets Cloudflare, o deploy é ignorado.
