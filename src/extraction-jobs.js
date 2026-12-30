@@ -160,14 +160,15 @@ export async function persistExtractionResults(db, jobId, leads) {
 
   const statements = [];
   for (const item of leads) {
-    const businessName = clean(item?.businessName, 200);
-    const phone = clean(item?.phone, 40);
+    const lead = item && typeof item === "object" ? item : {};
+    const businessName = clean(lead.businessName, 200);
+    const phone = clean(lead.phone, 40);
     const phoneE164 = normalizeBrazilianPhone(phone);
     if (!businessName || !phoneE164) continue;
 
-    const rating = Number.isFinite(Number(item.rating)) ? Number(item.rating) : null;
-    const reviewCount = Number.isInteger(Number(item.reviewCount)) && Number(item.reviewCount) >= 0
-      ? Number(item.reviewCount) : null;
+    const rating = Number.isFinite(Number(lead.rating)) ? Number(lead.rating) : null;
+    const reviewCount = Number.isInteger(Number(lead.reviewCount)) && Number(lead.reviewCount) >= 0
+      ? Number(lead.reviewCount) : null;
 
     statements.push(db.prepare(`
       INSERT INTO leads (
@@ -179,9 +180,9 @@ export async function persistExtractionResults(db, jobId, leads) {
     `).bind(
       crypto.randomUUID(), job.tenant_id, job.id, businessName, phone, phoneE164,
       job.city, job.state_code, job.segment, job.niche,
-      clean(item.website, 500) || null,
-      clean(item.digitalGap, 500) || null,
-      clean(item.message, 2000) || null,
+      clean(lead.website, 500) || null,
+      clean(lead.digitalGap, 500) || null,
+      clean(lead.message, 2000) || null,
       JSON.stringify({rating, reviewCount})
     ));
   }
