@@ -7,7 +7,7 @@
 - n8n como executor do fluxo existente de prospecção.
 - Serper Maps como fonte de estabelecimentos.
 - Groq para geração de mensagens.
-- Airtable permanece no fluxo operacional atual até a integração gradual do CRM D1.
+- Airtable permanece recebendo os registros no fluxo existente; os mesmos leads também são persistidos no D1 para o CRM do produto.
 
 Não há migração de stack nem substituição abrupta do fluxo ativo.
 
@@ -26,8 +26,8 @@ Não há migração de stack nem substituição abrupta do fluxo ativo.
 - A chave é única por tenant, conforme `UNIQUE(tenant_id, idempotency_key)`.
 - Repetições do mesmo evento devem retornar/consultar o job existente; não devem criar nova execução nem duplicar leads.
 - O estado do job é persistido: `queued`, `processing`, `completed` ou `failed`.
-- O n8n continua executando Serper e Groq. A integração deve transportar o identificador do job e o contexto de tenant criado pelo Worker; o navegador não define o tenant.
-- O callback do n8n deverá ser autenticado por segredo de serviço e validar o job no D1 antes de persistir resultados.
+- O n8n continua executando Serper, Groq e Airtable; o Worker envia o identificador do job e os parâmetros da busca. O navegador não define o tenant.
+- O callback autenticado valida o job no D1 antes de persistir resultados.
 
 ## Limite inicial
 
@@ -74,7 +74,7 @@ As migrations estão versionadas e ainda não foram aplicadas ao D1 remoto. A ap
 
 O módulo recebe `tenantId` e `requestedByUserId` de contexto confiável do servidor. Não deve ser chamado com esses campos copiados diretamente do corpo HTTP.
 
-A chamada do Worker para o webhook n8n e o callback autenticado de resultados ainda dependem da rota autenticada e da configuração de segredo de serviço. O frontend atual continua no fluxo legado até essa integração ser concluída; não houve alteração no workflow ativo do n8n.
+A integração Worker → n8n → callback D1 está implementada no código e no workflow exportado. A ativação operacional depende de atualizar o workflow na instância n8n e configurar os secrets correspondentes.
 
 
 ## Integração funcional versionada
