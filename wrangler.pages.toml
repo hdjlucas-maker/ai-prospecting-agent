@@ -1,0 +1,12 @@
+# Configuração específica do destino Cloudflare Pages + Functions.
+# Usar com: npx wrangler pages deploy ./site --project-name delta-orderly --config wrangler.pages.toml
+
+name = "delta-orderly"
+compatibility_date = "2026-12-29"
+pages_build_output_dir = "./site"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "delta-db"
+database_id = "345e8fc1-c1e7-42e4-b066-825257a25b71"
+migrations_dir = "migrations"

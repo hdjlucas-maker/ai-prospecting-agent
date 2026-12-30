@@ -1,22 +1,15 @@
 # Arquitetura — Delta B2B
 
-## Stack
+## Hospedagem e transição
 
-- Cloudflare Pages hospeda o conteúdo estático de `site/` e executa as funções em `functions/`.
-- Cloudflare Pages Functions encaminha as rotas de API ao roteador de aplicação existente em `src/index.js`.
-- Cloudflare D1 permanece como banco principal do produto, com binding `DB` apontando para o banco existente `delta-db`.
-- n8n continua executando o workflow de prospecção.
-- Serper Maps é a fonte de estabelecimentos; Groq gera mensagens; Airtable continua recebendo os registros pelo workflow existente.
+- O código de aplicação permanece em `src/index.js`.
+- A configuração anterior do Cloudflare Worker + Static Assets está preservada em `wrangler.toml`, incluindo o binding D1 `DB` e o binding `ASSETS`.
+- O destino aprovado é Cloudflare Pages + Functions, configurado separadamente em `wrangler.pages.toml`.
+- `functions/api/health.js` atende `GET /api/health`.
+- `functions/api/[[path]].js` encaminha as demais rotas sob `/api/*` ao roteador existente.
+- Os arquivos estáticos continuam em `site/`.
 
-A migração de Worker + Static Assets para Pages + Functions altera a camada de hospedagem/entrada HTTP. Não altera os contratos das rotas, o schema D1, os dados ou o workflow n8n.
-
-## Roteamento Pages
-
-- `functions/api/health.js` atende diretamente `GET /api/health` e verifica o binding D1.
-- `functions/api/[[path]].js` é a rota catch-all para as demais requisições sob `/api/*`.
-- O catch-all encaminha a requisição, o ambiente e o mecanismo `waitUntil` ao roteador em `src/index.js`.
-- `src/index.js` continua sendo a fonte de verdade para autenticação, prospecção, consulta de jobs e callback interno.
-- Os arquivos estáticos permanecem em `site/`; o roteador legado não deve ser usado para servir assets na arquitetura Pages.
+A alteração de hospedagem não muda os contratos de API, o schema D1, os dados, as migrations ou o workflow n8n. A troca de tráfego e a remoção do Worker só podem ocorrer depois de validar o Pages em produção.
 
 ## Identidade e isolamento
 
@@ -33,7 +26,7 @@ A migração de Worker + Static Assets para Pages + Functions altera a camada de
 - A chave é única por tenant, conforme `UNIQUE(tenant_id, idempotency_key)`.
 - Repetições do mesmo evento devem retornar/consultar o job existente; não devem criar nova execução nem duplicar leads.
 - O estado do job é persistido: `queued`, `processing`, `completed` ou `failed`.
-- A Pages Function encaminha a solicitação ao backend, que envia identificador do job e parâmetros da busca ao n8n. O navegador não define o tenant.
+- O backend envia identificador do job e parâmetros da busca ao n8n. O navegador não define o tenant.
 - O callback autenticado valida o job no D1 antes de persistir resultados.
 
 ## Limite inicial
@@ -53,7 +46,7 @@ Credenciais Serper, Groq, Airtable, chaves de sessão e tokens ficam em credenci
 - Unitários: normalização de telefone brasileiro e construção de URL WhatsApp.
 - Integração D1/SQLite compatível: relações entre tenants, sessões, jobs, leads, interações, follow-ups e cotas.
 - Pipeline: repetir a mesma chave de idempotência não duplica o job.
-- Rotas Pages: validar o encaminhamento ao roteador existente e respostas de erro sem depender de Static Assets.
+- Pages Functions: validar o encaminhamento ao roteador existente e respostas de erro sem depender de Static Assets.
 - Nenhuma rota de lead pode confiar em `tenant_id` vindo do cliente.
 
 ## Integridade aplicada no D1
@@ -83,12 +76,12 @@ O módulo recebe `tenantId` e `requestedByUserId` de contexto confiável do serv
 ## Integração Pages → n8n → D1
 
 - `POST /api/prospect` exige sessão, usa o tenant ativo da sessão e exige `Idempotency-Key`.
-- O backend cria e reivindica o job no D1 e dispara o webhook n8n sem bloquear a resposta HTTP, usando `waitUntil`.
+- O backend cria e reivindica o job no D1 e dispara o webhook n8n usando `waitUntil`.
 - O webhook n8n valida `DELTA_WEBHOOK_SECRET` antes de consultar Serper.
 - O fluxo existente continua gravando no Airtable.
 - Ao final, o n8n agrupa os leads e chama `/api/internal/n8n/callback` com `DELTA_CALLBACK_SECRET`.
 - O callback resolve o tenant pelo job persistido, normaliza telefone, faz inserção idempotente no D1 e conclui o job.
 - A interface acompanha `GET /api/prospect/:jobId` e exibe os registros do D1.
-- O domínio e os caminhos do webhook/callback permanecem os mesmos; o n8n não precisa ser reconfigurado para esta mudança de hospedagem.
+- O domínio e os caminhos do webhook/callback permanecem os mesmos; o n8n não precisa ser reconfigurado para esta troca de hospedagem.
 
 A exportação do workflow está versionada. Editar o JSON no Git não altera automaticamente a instância n8n ativa.
