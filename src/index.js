@@ -5,6 +5,7 @@ import {
   completeExtractionJob,
   createExtractionJob,
   failExtractionJob,
+  failExtractionJobById,
   getExtractionJob,
   persistExtractionResults,
 } from "./extraction-jobs.js";
@@ -126,9 +127,15 @@ async function n8nCallback(request, env) {
   if (!valid) return json({ok: false, error: "Não autorizado."}, 401);
 
   const input = await readJson(request, 65536);
-  if (!input || typeof input.jobId !== "string" || !Array.isArray(input.leads)) {
+  if (!input || typeof input.jobId !== "string") {
     return json({ok: false, error: "Callback inválido."}, 400);
   }
+
+  if (typeof input.error === "string" && input.error.trim()) {
+    const failed = await failExtractionJobById(env.DB, input.jobId, input.error);
+    return failed.ok ? json({ok: true, failed: true}) : json({ok: false, error: failed.code}, failed.code === "NOT_FOUND" ? 404 : 409);
+  }
+  if (!Array.isArray(input.leads)) return json({ok: false, error: "Callback inválido."}, 400);
 
   const result = await persistExtractionResults(env.DB, input.jobId, input.leads);
   if (!result.ok) {
