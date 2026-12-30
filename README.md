@@ -19,7 +19,7 @@ Airtable permanece no fluxo existente durante a transição. O D1 passa a ser a 
 - Cloudflare D1 (`delta-db`, binding `DB`).
 - n8n para execução assíncrona.
 - Serper Maps, Groq e Airtable como integrações do workflow.
-- GitHub Actions para validação, testes, aplicação das migrations pendentes e deploy do Worker (quando os secrets Cloudflare e n8n estão configurados).
+- GitHub Actions para validação, testes, aplicação das migrations pendentes e deploy do Worker (com os secrets de acesso à Cloudflare).
 
 ## Configuração
 
@@ -39,4 +39,4 @@ Node.js 22:
 - `node --check src/auth.js`
 - `node --check src/extraction-jobs.js`
 
-O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes somente se `0001` e `0002` não aparecerem como pendentes; em seguida publica o Worker. Sem os quatro secrets exigidos, o deploy é ignorado ou bloqueado antes de alterar o D1.
+O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes somente se `0001` e `0002` não aparecerem como pendentes; em seguida publica o Worker. Os secrets do Worker usados na integração n8n são configurados diretamente no Cloudflare; o GitHub Actions não exige cópias desses valores.
