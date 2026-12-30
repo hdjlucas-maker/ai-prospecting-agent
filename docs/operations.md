@@ -4,7 +4,7 @@
 
 ### Cloudflare Worker
 
-Configure como secrets (não como valores versionados):
+Configure estes valores nos GitHub Actions secrets (não em arquivos versionados). O job de deploy os publica no Worker:
 
 - `N8N_WEBHOOK_SECRET`: segredo enviado pelo Worker ao webhook n8n.
 - `N8N_CALLBACK_SECRET`: segredo exigido pelo callback interno do Worker.
@@ -44,7 +44,7 @@ Ordem versionada:
 
 Em pushes para `main`, o comando `wrangler d1 migrations list` lista as migrations ainda não aplicadas. O job exige que `0001_initial_schema.sql` e `0002_auth_rate_limits.sql` não apareçam nessa lista; se qualquer uma estiver pendente, interrompe o deploy antes de executar SQL. Depois da verificação, aplica somente as migrations pendentes e publica o Worker.
 
-O deploy requer os secrets GitHub `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O token precisa de permissões D1 Edit e Workers Scripts Edit. Depois do deploy, executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
+O deploy requer os secrets GitHub `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `N8N_WEBHOOK_SECRET` e `N8N_CALLBACK_SECRET`. O token precisa de permissões D1 Edit e Workers Scripts Edit. Sem qualquer um dos quatro, a publicação é bloqueada. Depois do deploy, executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
 
 Não recriar o banco e não executar SQL manualmente em produção. A verificação de linha de base foi adicionada ao deploy para evitar reaplicar migrations iniciais em um banco sem histórico reconhecido.
 
