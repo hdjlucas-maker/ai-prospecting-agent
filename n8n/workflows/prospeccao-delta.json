@@ -4,8 +4,7 @@
     {
       "parameters": {
         "path": "/prospect",
-        "options": {},
-        "responseMode": "onReceived"
+        "options": {}
       },
       "id": "c1717c1c-ee44-46ac-a08d-4a49322e5921",
       "name": "Webhook",
@@ -97,8 +96,7 @@
       "position": [
         760,
         180
-      ],
-      "alwaysOutputData": true
+      ]
     },
     {
       "parameters": {
@@ -449,177 +447,6 @@
           "name": "Airtable Personal Access Token account"
         }
       }
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "d9f30c25-12ab-4cc0-a2e8-4f7dfb94f143",
-              "leftValue": "={{ !!$json.phoneNumber }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "61f1e3c8-b9d5-4a5b-9b85-40a2f43d6b1a",
-      "name": "Tem telefone válido?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        840,
-        180
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "c1e87e8b-56ef-44b1-bc69-4e36a1b9e4a0",
-              "leftValue": "={{ $json.headers['x-delta-webhook-secret'] === $env.DELTA_WEBHOOK_SECRET && !!$env.DELTA_WEBHOOK_SECRET }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "equals"
-              }
-            }
-          ],
-          "combinator": "and"
-        }
-      },
-      "id": "d8c4f77c-b85d-4aef-9e3c-7f82e5a0a2a1",
-      "name": "Validar segredo do Worker",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        300,
-        140
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "const source = $(\"Dados da Empresa\").all().map(item => item.json);\nconst jobId = $(\"Webhook\").first().json.body.jobId;\nreturn [{ json: { jobId, leads: source.map(item => ({ businessName: item.empresa, phone: item.telefone, website: item.site, message: item.mensagem })) } }];"
-      },
-      "id": "e43c5d84-b95d-4b13-8fb3-1cb3a30a75a1",
-      "name": "Agrupar leads para D1",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1600,
-        440
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: { jobId: $(\"Webhook\").first().json.body.jobId, leads: [] } }];"
-      },
-      "id": "a21d9f44-42a8-4b7b-8e5a-fc4c8eeb3b2c",
-      "name": "Nenhum lead encontrado",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1080,
-        40
-      ]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://delta.orderly.tec.br/api/internal/n8n/callback",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "X-Delta-Callback-Secret",
-              "value": "={{ $env.DELTA_CALLBACK_SECRET }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ { jobId: $json.jobId, leads: $json.leads } }}",
-        "options": {}
-      },
-      "id": "fe9a2fcb-8c30-4bda-96b6-18eb02c7a93a",
-      "name": "Salvar resultado no Delta D1",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        1840,
-        300
-      ],
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 2000
-    },
-    {
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "jsCode": "return [{ json: { jobId: $(\"Webhook\").first().json.body.jobId, error: \"Segredo do webhook não confere; confira DELTA_WEBHOOK_SECRET.\" } }];"
-      },
-      "id": "f2b40f0e-7f7c-4a87-9d5a-5b0c1f0a22d1",
-      "name": "Registrar falha de autenticação",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        520,
-        20
-      ]
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://delta.orderly.tec.br/api/internal/n8n/callback",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "X-Delta-Callback-Secret",
-              "value": "={{ $env.DELTA_CALLBACK_SECRET }}"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ { jobId: $json.jobId, error: $json.error } }}",
-        "options": {}
-      },
-      "id": "9b11a04c-85f6-4b2c-9d21-90b6a70b1d52",
-      "name": "Notificar falha ao Delta",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        760,
-        20
-      ]
     }
   ],
   "pinData": {
@@ -641,7 +468,7 @@
       "main": [
         [
           {
-            "node": "Validar segredo do Worker",
+            "node": "Edit Fields",
             "type": "main",
             "index": 0
           }
@@ -674,7 +501,7 @@
       "main": [
         [
           {
-            "node": "Tem telefone válido?",
+            "node": "Limit",
             "type": "main",
             "index": 0
           }
@@ -719,86 +546,6 @@
         [
           {
             "node": "Airtable",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Validar segredo do Worker": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Registrar falha de autenticação",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Tem telefone válido?": {
-      "main": [
-        [
-          {
-            "node": "Limit",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Nenhum lead encontrado",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Airtable": {
-      "main": [
-        [
-          {
-            "node": "Agrupar leads para D1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agrupar leads para D1": {
-      "main": [
-        [
-          {
-            "node": "Salvar resultado no Delta D1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Nenhum lead encontrado": {
-      "main": [
-        [
-          {
-            "node": "Salvar resultado no Delta D1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Registrar falha de autenticação": {
-      "main": [
-        [
-          {
-            "node": "Notificar falha ao Delta",
             "type": "main",
             "index": 0
           }

@@ -1,5 +1,0 @@
-# Local Worker development. Values below are placeholders only.
-# Configure real secrets through Wrangler/Cloudflare secrets or n8n credentials.
-N8N_WEBHOOK_URL=https://n8n1.orderly.tec.br/webhook/prospect
-N8N_WEBHOOK_SECRET=
-N8N_CALLBACK_SECRET=

@@ -1,22 +1,29 @@
+const WEBHOOK_URL = "https://n8n1.orderly.tec.br/webhook/prospect";
+
 const form = document.getElementById("prospectForm");
 const btn = document.getElementById("btnSubmit");
 const statusBox = document.getElementById("statusBox");
 const leadsList = document.getElementById("leadsList");
 const badge = document.getElementById("counterBadge");
 
-function showMsg(txt, isErr = false) {
+function showMsg(txt, isErr) {
   statusBox.className = isErr ? "status err" : "status ok";
   statusBox.textContent = txt;
 }
 
 function addCard(raw, i) {
   const d = raw && raw.fields ? raw.fields : (raw || {});
-  const nome = d.business_name || d.Lead || d.empresa || "Empresa";
-  const tel = d.phone || d.Telefone || d.telefone || "";
-  const msg = (d.pitch || d["Mensagem IA"] || d.mensagem || "").trim();
-  const obs = d.website_url || d["Observações"] || d.site || "";
-  const wa = "https://wa.me/" + String(d.phone_e164 || "").replace(/\D/g, "") +
-    (msg ? "?text=" + encodeURIComponent(msg) : "");
+  const nome = d.Lead || d.empresa || "Empresa";
+  const tel = d.Telefone || d.telefone || "";
+  const msg = (d["Mensagem IA"] || d.mensagem || "").trim();
+  const obs = d["Observações"] || d.site || "";
+
+  let num = String(tel).replace(/\D/g, "");
+  if (num && !num.startsWith("55")) {
+    num = "55" + num;
+  }
+
+  const wa = d["Link WhatsApp"] || d.link_whatsapp || ("https://wa.me/" + num + "?text=" + encodeURIComponent(msg));
 
   const el = document.createElement("div");
   el.className = "lead";
@@ -39,10 +46,12 @@ function addCard(raw, i) {
   copyBtn.type = "button";
   copyBtn.className = "btn-copy";
   copyBtn.textContent = "Copiar texto";
-  copyBtn.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(msg);
+  copyBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(msg);
     copyBtn.textContent = "Copiado!";
-    setTimeout(() => { copyBtn.textContent = "Copiar texto"; }, 1500);
+    setTimeout(() => {
+      copyBtn.textContent = "Copiar texto";
+    }, 1500);
   });
 
   const waLink = document.createElement("a");
@@ -52,96 +61,54 @@ function addCard(raw, i) {
   waLink.className = "btn-wa";
   waLink.textContent = "Chamar no WhatsApp ↗";
 
-  actions.append(copyBtn, waLink);
-  el.append(h3, meta, body, actions);
+  actions.appendChild(copyBtn);
+  actions.appendChild(waLink);
+  el.appendChild(h3);
+  el.appendChild(meta);
+  el.appendChild(body);
+  el.appendChild(actions);
   leadsList.appendChild(el);
 }
 
-async function api(path, options = {}) {
-  const response = await fetch(path, {
-    credentials: "same-origin",
-    cache: "no-store",
-    ...options,
-    headers: {"Content-Type": "application/json", ...(options.headers || {})},
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    if (response.status === 401) location.href = "/acesso.html";
-    throw new Error(data.error || "Falha na solicitação (HTTP " + response.status + ").");
-  }
-  return data;
-}
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  badge.textContent = "Buscando...";
+  showMsg("Consultando Google Maps e gerando mensagens com IA...", false);
 
-async function waitForJob(jobId) {
-  const started = Date.now();
-  while (Date.now() - started < 180000) {
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    const data = await api("/api/prospect/" + encodeURIComponent(jobId), {method: "GET", headers: {}});
-    const state = data.job.state;
-    badge.textContent = state === "processing" ? "Processando..." : state;
-    if (state === "completed") {
-      const leads = data.leads || [];
-      leadsList.replaceChildren();
-      if (!leads.length) {
-        showMsg("A busca terminou, mas não encontrou novos leads válidos.", true);
-      } else {
-        leads.forEach(addCard);
-        showMsg(leads.length + " leads salvos no CRM D1. O Airtable continua recebendo os registros pelo fluxo n8n.");
-      }
-      badge.textContent = leads.length + " leads";
+  try {
+    const r = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        estado: document.getElementById("estado").value,
+        cidade: document.getElementById("cidade").value.trim(),
+        segmento: document.getElementById("segmento").value,
+        nicho: document.getElementById("nicho").value.trim()
+      })
+    });
+
+    if (!r.ok) {
+      throw new Error("HTTP " + r.status);
+    }
+
+    const res = await r.json();
+    const lista = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
+    leadsList.innerHTML = "";
+
+    if (!lista.length) {
+      badge.textContent = "0 leads";
+      showMsg("Nenhum lead com telefone válido foi encontrado.", true);
       return;
     }
-    if (state === "failed") throw new Error(data.job.error_message || "A prospecção falhou no n8n.");
-    showMsg("Prospecção em andamento. O resultado será carregado automaticamente.");
-  }
-  throw new Error("A busca ainda está em processamento. Recarregue a página em instantes para consultar o status.");
-}
 
-async function initialize() {
-  try {
-    const data = await api("/api/auth/me", {method: "GET", headers: {}});
-    showMsg("Conectado como " + data.user.email + ". Pronto para prospectar.");
-  } catch {
-    form.querySelectorAll("input, select, button").forEach(el => { el.disabled = true; });
-    showMsg("Faça login ou crie sua conta para iniciar uma prospecção.", true);
-  }
-}
-
-let pendingIdempotencyKey = null;
-let pendingRequestSignature = null;
-
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  btn.disabled = true;
-  badge.textContent = "Enviando...";
-  leadsList.replaceChildren();
-  showMsg("Registrando solicitação e iniciando a busca...");
-  const payload = {
-    estado: document.getElementById("estado").value,
-    cidade: document.getElementById("cidade").value.trim(),
-    segmento: document.getElementById("segmento").value,
-    nicho: document.getElementById("nicho").value.trim(),
-  };
-  const signature = JSON.stringify(payload);
-  if (!pendingIdempotencyKey || pendingRequestSignature !== signature) {
-    pendingIdempotencyKey = crypto.randomUUID();
-    pendingRequestSignature = signature;
-  }
-  try {
-    const data = await api("/api/prospect", {
-      method: "POST",
-      headers: {"Idempotency-Key": pendingIdempotencyKey},
-      body: JSON.stringify(payload),
-    });
-    await waitForJob(data.job.id);
-    pendingIdempotencyKey = null;
-    pendingRequestSignature = null;
-  } catch (error) {
+    lista.forEach((item, i) => addCard(item, i));
+    badge.textContent = lista.length + " leads";
+    showMsg(lista.length + " leads salvos no Airtable e carregados abaixo!", false);
+  } catch (err) {
     badge.textContent = "Erro";
-    showMsg(error.message, true);
+    showMsg("Erro ao conectar no n8n (" + err.message + "). Verifique se o workflow está Active e se /webhook/* tem Bypass no Cloudflare Access.", true);
   } finally {
     btn.disabled = false;
   }
 });
-
-initialize();
