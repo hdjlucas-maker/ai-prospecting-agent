@@ -572,6 +572,51 @@
         1840,
         300
       ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { jobId: $(\"Webhook\").first().json.body.jobId, error: \"Segredo do webhook não confere; confira DELTA_WEBHOOK_SECRET.\" } }];"
+      },
+      "id": "f2b40f0e-7f7c-4a87-9d5a-5b0c1f0a22d1",
+      "name": "Registrar falha de autenticação",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://delta.orderly.tec.br/api/internal/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-Delta-Callback-Secret",
+              "value": "={{ $env.DELTA_CALLBACK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jobId: $json.jobId, error: $json.error } }}",
+        "options": {}
+      },
+      "id": "9b11a04c-85f6-4b2c-9d21-90b6a70b1d52",
+      "name": "Notificar falha ao Delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        20
+      ]
     }
   ],
   "pinData": {
@@ -686,7 +731,13 @@
             "index": 0
           }
         ],
-        []
+        [
+          {
+            "node": "Registrar falha de autenticação",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Tem telefone válido?": {
@@ -734,6 +785,17 @@
         [
           {
             "node": "Salvar resultado no Delta D1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar falha de autenticação": {
+      "main": [
+        [
+          {
+            "node": "Notificar falha ao Delta",
             "type": "main",
             "index": 0
           }
