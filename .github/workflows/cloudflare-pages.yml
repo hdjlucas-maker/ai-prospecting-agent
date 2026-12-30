@@ -14,7 +14,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Worker JavaScript
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript syntax
         run: |
           node --check src/index.js
+          node --check src/lead-utils.js
           node --check functions/api/health.js
+      - name: Run unit and tenant-integrity tests
+        run: node --test
