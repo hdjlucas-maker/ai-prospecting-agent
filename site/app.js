@@ -107,24 +107,35 @@ async function initialize() {
   }
 }
 
+let pendingIdempotencyKey = null;
+let pendingRequestSignature = null;
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   btn.disabled = true;
   badge.textContent = "Enviando...";
   leadsList.replaceChildren();
   showMsg("Registrando solicitação e iniciando a busca...");
+  const payload = {
+    estado: document.getElementById("estado").value,
+    cidade: document.getElementById("cidade").value.trim(),
+    segmento: document.getElementById("segmento").value,
+    nicho: document.getElementById("nicho").value.trim(),
+  };
+  const signature = JSON.stringify(payload);
+  if (!pendingIdempotencyKey || pendingRequestSignature !== signature) {
+    pendingIdempotencyKey = crypto.randomUUID();
+    pendingRequestSignature = signature;
+  }
   try {
     const data = await api("/api/prospect", {
       method: "POST",
-      headers: {"Idempotency-Key": crypto.randomUUID()},
-      body: JSON.stringify({
-        estado: document.getElementById("estado").value,
-        cidade: document.getElementById("cidade").value.trim(),
-        segmento: document.getElementById("segmento").value,
-        nicho: document.getElementById("nicho").value.trim(),
-      }),
+      headers: {"Idempotency-Key": pendingIdempotencyKey},
+      body: JSON.stringify(payload),
     });
     await waitForJob(data.job.id);
+    pendingIdempotencyKey = null;
+    pendingRequestSignature = null;
   } catch (error) {
     badge.textContent = "Erro";
     showMsg(error.message, true);
