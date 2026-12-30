@@ -111,7 +111,10 @@ async function getProspectionStatus(request, env, jobId) {
   if (!session) return json({ok: false, error: "Não autenticado."}, 401);
   const job = await getExtractionJob(env.DB, session.active_tenant_id, jobId);
   if (!job) return json({ok: false, error: "Job não encontrado."}, 404);
-  return json({ok: true, job});
+  const leads = job.state === "completed"
+    ? await env.DB.prepare("SELECT id, business_name, phone, phone_e164, website_url, pitch FROM leads WHERE tenant_id = ? AND extraction_job_id = ? ORDER BY created_at").bind(session.active_tenant_id, job.id).all()
+    : {results: []};
+  return json({ok: true, job, leads: leads.results || []});
 }
 
 async function n8nCallback(request, env) {
