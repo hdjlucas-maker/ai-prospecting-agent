@@ -3,14 +3,14 @@ const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, 
 function validateRequest(input) {
   const tenantId = clean(input?.tenantId, 128);
   const requestedByUserId = clean(input?.requestedByUserId, 128);
-  const stateCode = clean(input?.stateCode, 2).toUpperCase();
+  const stateCode = typeof input?.stateCode === "string" ? input.stateCode.trim().toUpperCase() : "";
   const city = clean(input?.city, 120);
   const segment = clean(input?.segment, 80);
   const niche = clean(input?.niche, 120);
-  const idempotencyKey = clean(input?.idempotencyKey, 128);
+  const idempotencyKey = typeof input?.idempotencyKey === "string" ? input.idempotencyKey.trim() : "";
 
   if (!tenantId || !requestedByUserId || !/^[A-Z]{2}$/.test(stateCode) ||
-      !city || !segment || !niche || idempotencyKey.length < 8) {
+      !city || !segment || !niche || idempotencyKey.length < 8 || idempotencyKey.length > 128) {
     return null;
   }
 
