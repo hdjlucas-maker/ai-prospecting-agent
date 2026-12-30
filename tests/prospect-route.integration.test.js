@@ -99,6 +99,8 @@ test("rota de prospecção ignora tenant_id do navegador e usa o tenant da sess�
   assert.equal(response.status, 202);
   await Promise.all(background);
   const job = sqlite.prepare("SELECT tenant_id, requested_by_user_id, state FROM extraction_jobs").get();
-  assert.deepEqual(job, {tenant_id: "tenant-a", requested_by_user_id: "user-a", state: "processing"});
+  assert.equal(job.tenant_id, "tenant-a");
+  assert.equal(job.requested_by_user_id, "user-a");
+  assert.equal(job.state, "processing");
   sqlite.close();
 });
