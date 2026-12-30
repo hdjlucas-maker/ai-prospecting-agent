@@ -1,5 +1,3 @@
-const JOB_FIELDS = ["state_code", "city", "segment", "niche"];
-
 const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
 function validateRequest(input) {
