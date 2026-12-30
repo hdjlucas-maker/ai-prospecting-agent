@@ -5,12 +5,14 @@ import { DatabaseSync } from "node:sqlite";
 
 const schema = readFileSync(new URL("../migrations/0001_initial_schema.sql", import.meta.url), "utf8");
 const guards = readFileSync(new URL("../migrations/0003_tenant_integrity.sql", import.meta.url), "utf8");
+const actorGuards = readFileSync(new URL("../migrations/0004_tenant_actor_integrity.sql", import.meta.url), "utf8");
 
 function fixture() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(schema);
   db.exec(guards);
+  db.exec(actorGuards);
   db.exec(`
     INSERT INTO users(id,email,name,password_hash) VALUES
       ('u-a','a@example.test','A','hash'),
