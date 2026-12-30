@@ -25,7 +25,7 @@ test("pipeline preserva Serper, Groq e Airtable", () => {
 test("resultado e lista vazia seguem para o callback D1 autenticado", () => {
   assert.ok(targets("Agrupar leads para D1").includes("Salvar resultado no Delta D1"));
   assert.ok(targets("Nenhum lead encontrado").includes("Salvar resultado no Delta D1"));
-  assert.match(byName("Salvar resultado no Delta D1").headerParameters.parameters.find(header => header.name === "X-Delta-Callback-Secret").value, /DELTA_CALLBACK_SECRET/);
+  assert.match(byName("Salvar resultado no Delta D1").parameters.headerParameters.parameters.find(header => header.name === "X-Delta-Callback-Secret").value, /DELTA_CALLBACK_SECRET/);
   assert.equal(byName("Salvar resultado no Delta D1").retryOnFail, true);
 });
 
