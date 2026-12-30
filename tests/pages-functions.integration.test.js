@@ -45,5 +45,9 @@ test("adaptador não depende do binding ASSETS para responder rotas de API", asy
   const context = contextFor("https://delta.orderly.tec.br/api/auth/rota-inexistente");
   const response = await onRequest(context);
 
-  assert.equal(response.status, 404);
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    error: "Banco indisponível.",
+  });
 });
