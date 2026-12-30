@@ -5,9 +5,7 @@ import worker from "../../src/index.js";
  * The existing application router remains the source of truth for API behavior.
  */
 export async function onRequest(context) {
-  const {request, env, waitUntil} = context;
-
-  return worker.fetch(request, env, {
-    waitUntil: promise => waitUntil(promise),
+  return worker.fetch(context.request, context.env, {
+    waitUntil: promise => context.waitUntil(promise),
   });
 }
