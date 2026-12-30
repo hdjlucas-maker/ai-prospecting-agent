@@ -42,14 +42,11 @@ Ordem versionada:
 5. `0005_daily_quota_enforcement.sql`
 6. `0006_tenant_update_guards.sql`
 
-Antes de aplicar no remoto:
-1. confirmar que o binding `DB` aponta para o banco `delta-db` correto;
-2. consultar o histórico de migrations aplicadas;
-3. conferir as tabelas existentes e confirmar se `0001` e `0002` já estão registradas;
-4. aplicar somente as migrations pendentes;
-5. executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
+Em pushes para `main`, o job de deploy consulta o histórico remoto e exige que `0001_initial_schema.sql` e `0002_auth_rate_limits.sql` já estejam registradas antes de aplicar migrations pendentes. Se a linha de base não estiver presente, o job para sem aplicar SQL. Depois da aplicação, o Wrangler publica o Worker.
 
-Não recriar o banco e não executar SQL manualmente em produção. A auditoria anterior encontrou divergência entre listagens de tabelas; por isso o estado remoto deve ser confirmado antes de qualquer migration.
+O deploy requer os secrets GitHub `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O token precisa de permissões D1 Edit e Workers Scripts Edit. Depois do deploy, executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
+
+Não recriar o banco e não executar SQL manualmente em produção. A verificação de linha de base foi adicionada ao deploy para evitar reaplicar migrations iniciais em um banco sem histórico reconhecido.
 
 ## Rotas
 
