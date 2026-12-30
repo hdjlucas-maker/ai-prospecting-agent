@@ -128,3 +128,23 @@ test("callback não consegue escolher outro tenant nem job de outro estado", asy
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM leads").get().count, 0);
   sqlite.close();
 });
+
+
+test("callback ignora itens nulos sem interromper o fechamento do job", async () => {
+  const {sqlite, db} = fixture();
+  const created = await createExtractionJob(db, {
+    tenantId: "tenant-a",
+    requestedByUserId: "user-a",
+    stateCode: "RJ",
+    city: "Rio",
+    segment: "Serviços",
+    niche: "Oficina",
+    idempotencyKey: "integration-003",
+  });
+  await claimExtractionJob(db, "tenant-a", created.job.id);
+  const result = await persistExtractionResults(db, created.job.id, [null]);
+  assert.equal(result.ok, true);
+  assert.equal(result.inserted, 0);
+  assert.equal(result.job.state, "completed");
+  sqlite.close();
+});
