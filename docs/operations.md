@@ -1,0 +1,66 @@
+# Operação — Delta B2B
+
+## Variáveis e secrets
+
+### Cloudflare Worker
+
+Configure como secrets (não como valores versionados):
+
+- `N8N_WEBHOOK_SECRET`: segredo enviado pelo Worker ao webhook n8n.
+- `N8N_CALLBACK_SECRET`: segredo exigido pelo callback interno do Worker.
+
+Variável não secreta opcional:
+
+- `N8N_WEBHOOK_URL`: padrão `https://n8n1.orderly.tec.br/webhook/prospect`.
+
+### n8n
+
+Configure no ambiente do n8n:
+
+- `DELTA_WEBHOOK_SECRET`: mesmo valor de `N8N_WEBHOOK_SECRET`.
+- `DELTA_CALLBACK_SECRET`: mesmo valor de `N8N_CALLBACK_SECRET`.
+
+O workflow exportado lê essas variáveis em expressões. Se a instalação bloquear acesso a variáveis de ambiente em nós/expressões, habilite explicitamente o acesso de ambiente para esse workflow conforme a política da instância. Não inserir os valores nos arquivos JSON exportados.
+
+## Workflow n8n
+
+O arquivo versionado `n8n/workflows/prospeccao-delta.json` contém:
+- validação do segredo recebido do Worker;
+- o fluxo existente Serper → Groq → Airtable;
+- callback autenticado para `/api/internal/n8n/callback`;
+- retorno de lista vazia quando não há resultados.
+
+A exportação no Git não altera automaticamente o workflow já ativo na instância n8n. Importe/atualize o workflow na instância e confira as credenciais Serper, Groq e Airtable existentes antes de ativá-lo. Não recrie credenciais nem troque IDs de base/tabela.
+
+## D1 — migrations
+
+Ordem versionada:
+1. `0001_initial_schema.sql`
+2. `0002_auth_rate_limits.sql`
+3. `0003_tenant_integrity.sql`
+4. `0004_tenant_actor_integrity.sql`
+5. `0005_daily_quota_enforcement.sql`
+6. `0006_tenant_update_guards.sql`
+
+Antes de aplicar no remoto:
+1. confirmar que o binding `DB` aponta para o banco `delta-db` correto;
+2. consultar o histórico de migrations aplicadas;
+3. conferir as tabelas existentes e confirmar se `0001` e `0002` já estão registradas;
+4. aplicar somente as migrations pendentes;
+5. executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
+
+Não recriar o banco e não executar SQL manualmente em produção. A auditoria anterior encontrou divergência entre listagens de tabelas; por isso o estado remoto deve ser confirmado antes de qualquer migration.
+
+## Rotas
+
+- `GET /api/health`: saúde e conexão D1.
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout`.
+- `POST /api/prospect`: requer sessão e `Idempotency-Key`.
+- `GET /api/prospect/:jobId`: consulta job e leads dentro do tenant da sessão.
+- `POST /api/internal/n8n/callback`: exige `X-Delta-Callback-Secret`; o tenant é recuperado do job armazenado.
+
+## Limitações ainda abertas
+
+- Recuperação de senha e seleção de múltiplos tenants pertencem à Issue #1 e ainda não estão concluídas.
+- A atualização do workflow na instância n8n e o provisionamento dos secrets dependem do ambiente operacional.
+- A aplicação das migrations remotas e o deploy do Worker ainda precisam de validação no Cloudflare.
