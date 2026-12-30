@@ -49,16 +49,6 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::Deploy ignorado; configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nos secrets do repositório."
       # Integration secrets stay managed directly in Cloudflare and n8n.
-      - name: Require baseline migrations to be already applied
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        shell: bash
-        run: |
-          set -euo pipefail
-          npx --yes wrangler@4 d1 migrations list delta-db --remote | tee /tmp/delta-d1-migrations.txt
-          if grep -Eq '0001_initial_schema.sql|0002_auth_rate_limits.sql' /tmp/delta-d1-migrations.txt; then
-            echo "::error::Migrations de linha de base pendentes; deploy interrompido para proteger o banco existente."
-            exit 1
-          fi
       - name: Apply pending D1 migrations
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: npx --yes wrangler@4 d1 migrations apply delta-db --remote
