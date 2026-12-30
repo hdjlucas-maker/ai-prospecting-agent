@@ -60,6 +60,24 @@ export async function auth(request, env) {
     const s=await getSession(db,request);
     return s ? json({ok:true,user:{id:s.id,email:s.email,name:s.name,tenantId:s.active_tenant_id}}) : json({ok:false,error:"Não autenticado."},401);
   }
+  if (path === "/api/auth/tenants" && request.method === "GET") {
+    const s=await getSession(db,request);
+    if (!s) return json({ok:false,error:"Não autenticado."},401);
+    const result=await db.prepare("SELECT t.id,t.name,t.slug,m.role FROM tenant_users m JOIN tenants t ON t.id=m.tenant_id WHERE m.user_id=? ORDER BY t.created_at,t.name").bind(s.id).all();
+    return json({ok:true,tenants:result.results || [],activeTenantId:s.active_tenant_id});
+  }
+  if (path === "/api/auth/tenant") {
+    if (request.method !== "POST") return json({ok:false,error:"Método não permitido."},405);
+    if (!sameOrigin(request)) return json({ok:false,error:"Origem inválida."},403);
+    const s=await getSession(db,request);
+    if (!s) return json({ok:false,error:"Não autenticado."},401);
+    const data=await body(request);
+    const tenantId=typeof data?.tenantId === "string" ? data.tenantId : "";
+    if (!/^[A-Za-z0-9-]{1,64}$/.test(tenantId)) return json({ok:false,error:"Tenant inválido."},400);
+    const changed=await db.prepare("UPDATE sessions SET active_tenant_id=? WHERE id=? AND user_id=? AND EXISTS (SELECT 1 FROM tenant_users WHERE tenant_id=? AND user_id=?) RETURNING active_tenant_id").bind(tenantId,s.session_id,s.id,tenantId,s.id).first();
+    if (!changed) return json({ok:false,error:"Você não tem acesso a essa organização."},403);
+    return json({ok:true,activeTenantId:changed.active_tenant_id});
+  }
   if (!["/api/auth/register","/api/auth/login","/api/auth/logout"].includes(path)) return null;
   if (request.method !== "POST") return json({ok:false,error:"Método não permitido."},405);
   if (!sameOrigin(request)) return json({ok:false,error:"Origem inválida."},403);
