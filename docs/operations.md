@@ -42,7 +42,7 @@ Ordem versionada:
 5. `0005_daily_quota_enforcement.sql`
 6. `0006_tenant_update_guards.sql`
 
-Em pushes para `main`, o job de deploy consulta o histórico remoto e exige que `0001_initial_schema.sql` e `0002_auth_rate_limits.sql` já estejam registradas antes de aplicar migrations pendentes. Se a linha de base não estiver presente, o job para sem aplicar SQL. Depois da aplicação, o Wrangler publica o Worker.
+Em pushes para `main`, o comando `wrangler d1 migrations list` lista as migrations ainda não aplicadas. O job exige que `0001_initial_schema.sql` e `0002_auth_rate_limits.sql` não apareçam nessa lista; se qualquer uma estiver pendente, interrompe o deploy antes de executar SQL. Depois da verificação, aplica somente as migrations pendentes e publica o Worker.
 
 O deploy requer os secrets GitHub `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O token precisa de permissões D1 Edit e Workers Scripts Edit. Depois do deploy, executar `/api/health` e os testes funcionais de cadastro, login, prospecção e callback.
 
