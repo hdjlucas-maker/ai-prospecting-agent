@@ -1,3 +1,5 @@
+import { normalizeBrazilianPhone } from "./lead-utils.js";
+
 const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
 
 function validateRequest(input) {
@@ -136,8 +138,6 @@ export async function failExtractionJob(db, tenantId, jobId, message) {
   return {ok: false, code: "INVALID_STATE", job: existing};
 }
 
-
-import { normalizeBrazilianPhone } from "./lead-utils.js";
 
 export async function getExtractionJob(db, tenantId, jobId) {
   return db.prepare("SELECT * FROM extraction_jobs WHERE tenant_id = ? AND id = ? LIMIT 1")
