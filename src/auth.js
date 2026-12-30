@@ -45,7 +45,7 @@ async function throttle(db, key) {
 async function session(db, request) {
   const token = request.headers.get("cookie")?.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  return db.prepare("SELECT s.id AS session_id,u.id,u.email,u.name,s.active_tenant_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(await hash(token)).first();
+  return db.prepare("SELECT s.id AS session_id,u.id,u.email,u.name,s.active_tenant_id FROM sessions s JOIN users u ON u.id=s.user_id JOIN tenant_users m ON m.user_id=u.id AND m.tenant_id=s.active_tenant_id WHERE s.token_hash=? AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(await hash(token)).first();
 }
 async function issue(db, userId, tenantId) {
   const token=random(), expires=new Date(Date.now()+SESSION_SECONDS*1000).toISOString();
@@ -69,8 +69,8 @@ export async function auth(request, env) {
   }
   const data=await body(request);
   if (!data) return json({ok:false,error:"Dados inválidos."},400);
-  const email=clean(data.email,254).toLowerCase(), password=data.password;
-  if (!emailValid(email) || !passValid(password)) return json({ok:false,error:"E-mail ou senha inválidos."},400);
+  const email=typeof data.email === "string" ? data.email.trim().toLowerCase() : "", password=data.password;
+  if (enc.encode(email).length > 254 || !emailValid(email) || !passValid(password) || enc.encode(password).length > 512) return json({ok:false,error:"E-mail ou senha inválidos."},400);
   const ip=request.headers.get("CF-Connecting-IP") || "unknown";
   const allowed=await throttle(db,"ip:"+ip+":"+path);
   if (!allowed) return json({ok:false,error:"Muitas tentativas. Tente novamente em alguns minutos."},429);
@@ -93,7 +93,7 @@ export async function auth(request, env) {
     const token=await issue(db,userId,tenantId);
     return json({ok:true,user:{id:userId,email,name,tenantId}},201,{"Set-Cookie":cookie(token,SESSION_SECONDS)});
   }
-  const user=await db.prepare("SELECT u.id,u.email,u.name,u.password_hash,t.tenant_id FROM users u LEFT JOIN tenant_users t ON t.user_id=u.id WHERE u.email=? LIMIT 1").bind(email).first();
+  const user=await db.prepare("SELECT u.id,u.email,u.name,u.password_hash,t.tenant_id FROM users u LEFT JOIN tenant_users t ON t.user_id=u.id WHERE u.email=? ORDER BY t.created_at,t.tenant_id LIMIT 1").bind(email).first();
   if (!user?.password_hash || !await verify(password,user.password_hash)) {
     return json({ok:false,error:"E-mail ou senha inválidos."},401);
   }
