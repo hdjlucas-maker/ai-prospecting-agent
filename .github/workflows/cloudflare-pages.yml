@@ -39,8 +39,6 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      N8N_WEBHOOK_SECRET: ${{ secrets.N8N_WEBHOOK_SECRET }}
-      N8N_CALLBACK_SECRET: ${{ secrets.N8N_CALLBACK_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - name: Configure Node.js
@@ -50,11 +48,7 @@ jobs:
       - name: Skip deploy when Cloudflare credentials are not configured
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::Deploy ignorado; configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nos secrets do repositório."
-      - name: Require both integration secrets before production deployment
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && (env.N8N_WEBHOOK_SECRET == '' || env.N8N_CALLBACK_SECRET == '')
-        run: |
-          echo "::error::Configure N8N_WEBHOOK_SECRET e N8N_CALLBACK_SECRET nos GitHub Actions secrets antes do deploy."
-          exit 1
+      # Integration secrets stay managed directly in Cloudflare and n8n.
       - name: Require baseline migrations to be already applied
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         shell: bash
@@ -68,12 +62,6 @@ jobs:
       - name: Apply pending D1 migrations
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: npx --yes wrangler@4 d1 migrations apply delta-db --remote
-      - name: Configure n8n webhook secret in Worker
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.N8N_WEBHOOK_SECRET != ''
-        run: printf '%s' "$N8N_WEBHOOK_SECRET" | npx --yes wrangler@4 secret put N8N_WEBHOOK_SECRET
-      - name: Configure n8n callback secret in Worker
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.N8N_CALLBACK_SECRET != ''
-        run: printf '%s' "$N8N_CALLBACK_SECRET" | npx --yes wrangler@4 secret put N8N_CALLBACK_SECRET
       - name: Deploy Cloudflare Worker and static assets
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: npx --yes wrangler@4 deploy
