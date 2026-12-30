@@ -27,3 +27,6 @@ jobs:
           node --check functions/api/health.js
       - name: Run unit and tenant-integrity tests
         run: node --test
+
+      - name: Validate n8n workflow export
+        run: node -e "JSON.parse(require('node:fs').readFileSync('n8n/workflows/prospeccao-delta.json', 'utf8'))"
