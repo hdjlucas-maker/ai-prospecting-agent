@@ -12,6 +12,8 @@ function d1Adapter(db) {
       return {
         bind(...values) {
           return {
+            sql,
+            values,
             async first() {
               return db.prepare(sql).get(...values) ?? null;
             },
