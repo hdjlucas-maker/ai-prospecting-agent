@@ -30,28 +30,3 @@ jobs:
 
       - name: Validate n8n workflow export
         run: node -e "JSON.parse(require('node:fs').readFileSync('n8n/workflows/prospeccao-delta.json', 'utf8'))"
-
-  deploy:
-    name: Apply D1 migrations and deploy Worker
-    needs: validate
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Skip deploy when Cloudflare credentials are not configured
-        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
-        run: echo "::notice::Deploy ignorado; configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nos secrets do repositório."
-      # Integration secrets stay managed directly in Cloudflare and n8n.
-      - name: Apply pending D1 migrations
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        run: npx --yes wrangler@4 d1 migrations apply delta-db --remote
-      - name: Deploy Cloudflare Worker and static assets
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
-        run: npx --yes wrangler@4 deploy
