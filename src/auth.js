@@ -43,7 +43,7 @@ async function throttle(db, key) {
   const row = await db.prepare("INSERT INTO auth_rate_limits(key_hash,window_start,attempts) VALUES(?,?,1) ON CONFLICT(key_hash) DO UPDATE SET attempts=CASE WHEN window_start <= ? THEN 1 ELSE attempts+1 END, window_start=CASE WHEN window_start <= ? THEN excluded.window_start ELSE window_start END RETURNING attempts").bind(await hash(key), now, start, start).first();
   return row.attempts <= 5;
 }
-async function session(db, request) {
+export async function getSession(db, request) {
   const token = request.headers.get("cookie")?.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   return db.prepare("SELECT s.id AS session_id,u.id,u.email,u.name,s.active_tenant_id FROM sessions s JOIN users u ON u.id=s.user_id JOIN tenant_users m ON m.user_id=u.id AND m.tenant_id=s.active_tenant_id WHERE s.token_hash=? AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(await hash(token)).first();
@@ -57,14 +57,14 @@ export async function auth(request, env) {
   const url=new URL(request.url), path=url.pathname, db=env.DB;
   if (!db) return json({ok:false,error:"Banco indisponível."},503);
   if (path === "/api/auth/me" && request.method === "GET") {
-    const s=await session(db,request);
+    const s=await getSession(db,request);
     return s ? json({ok:true,user:{id:s.id,email:s.email,name:s.name,tenantId:s.active_tenant_id}}) : json({ok:false,error:"Não autenticado."},401);
   }
   if (!["/api/auth/register","/api/auth/login","/api/auth/logout"].includes(path)) return null;
   if (request.method !== "POST") return json({ok:false,error:"Método não permitido."},405);
   if (!sameOrigin(request)) return json({ok:false,error:"Origem inválida."},403);
   if (path === "/api/auth/logout") {
-    const s=await session(db,request);
+    const s=await getSession(db,request);
     if (s) await db.prepare("DELETE FROM sessions WHERE id=?").bind(s.session_id).run();
     return json({ok:true},200,{"Set-Cookie":cookie("",0)});
   }
