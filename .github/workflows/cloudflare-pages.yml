@@ -21,6 +21,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check src/index.js
+          node --check src/auth.js
           node --check src/lead-utils.js
           node --check src/extraction-jobs.js
           node --check functions/api/health.js
