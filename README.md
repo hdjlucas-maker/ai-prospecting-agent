@@ -39,4 +39,4 @@ Node.js 22:
 - `node --check src/auth.js`
 - `node --check src/extraction-jobs.js`
 
-O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes somente se `0001` e `0002` não aparecerem como pendentes; em seguida publica o Worker. Os secrets do Worker usados na integração n8n são configurados diretamente no Cloudflare; o GitHub Actions não exige cópias desses valores.
+O GitHub Actions valida o código e, em pushes para `main`, aplica migrations pendentes (as migrations iniciais usam criação condicional para preservar estruturas existentes) e publica o Worker. Os secrets do Worker usados na integração n8n são configurados diretamente no Cloudflare; o GitHub Actions não exige cópias desses valores.
