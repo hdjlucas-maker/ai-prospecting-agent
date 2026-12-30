@@ -61,3 +61,17 @@ As migrations `0003` a `0006` implementam guardas no banco:
 - inserções de jobs e leads atualizam os contadores diários por triggers, com verificação antes da gravação.
 
 As migrations estão versionadas e ainda não foram aplicadas ao D1 remoto. A aplicação será feita na etapa de implantação controlada, após validação do estado real do banco.
+
+
+## Ciclo de ExtractionJob
+
+`src/extraction-jobs.js` implementa operações D1 com escopo explícito por tenant:
+- criação idempotente por `(tenant_id, idempotency_key)`;
+- conflito quando a mesma chave é reutilizada com parâmetros diferentes;
+- reivindicação apenas de jobs em estado `queued`;
+- conclusão com contagem máxima de dez resultados;
+- falha e repetição sem transição duplicada.
+
+O módulo recebe `tenantId` e `requestedByUserId` de contexto confiável do servidor. Não deve ser chamado com esses campos copiados diretamente do corpo HTTP.
+
+A chamada do Worker para o webhook n8n e o callback autenticado de resultados ainda dependem da rota autenticada e da configuração de segredo de serviço. O frontend atual continua no fluxo legado até essa integração ser concluída; não houve alteração no workflow ativo do n8n.
