@@ -13,7 +13,7 @@ async function signed(user){
   select.replaceChildren(...data.tenants.map(tenant=>{const option=document.createElement("option");option.value=tenant.id;option.textContent=tenant.name;option.selected=tenant.id===data.activeTenantId;return option;}));
   select.disabled=data.tenants.length<2;
 }
-form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;message.textContent="Processando...";try{const data=await call(mode,{email:email.value.trim(),password:password.value,...(mode==="register"?{name:nameField.value.trim(),company:company.value.trim()}: {})});password.value="";signed(data.user);}catch(err){message.textContent=err.message;}finally{submit.disabled=false;}};
+form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;message.textContent="Processando...";try{const data=await call(mode,{email:email.value.trim(),password:password.value,...(mode==="register"?{name:nameField.value.trim(),company:company.value.trim()}: {})});password.value="";await signed(data.user);}catch(err){message.textContent=err.message;}finally{submit.disabled=false;}};
 document.getElementById("tenantSelect").onchange=async event=>{
   const select=event.currentTarget;select.disabled=true;message.textContent="Alterando organização...";
   try{await call("tenant",{tenantId:select.value});message.textContent="Organização ativa atualizada.";}
