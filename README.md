@@ -1,15 +1,42 @@
-# Delta
+# Delta B2B — Orderly
 
-Interface web para iniciar prospeccao pelo workflow n8n existente e acompanhar o CRM no Airtable.
+Aplicação de prospecção B2B com autenticação, isolamento por organização, Cloudflare Worker, Cloudflare D1 e workflow n8n.
 
-## Publicacao no Cloudflare Pages
+## Fluxo atual
 
-O GitHub Actions publica `site/` no projeto Cloudflare Pages `delta-orderly` a cada push em `main`.
-Configure os secrets `CLOUDFLARE_API_TOKEN` (permissao Cloudflare Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID` nas configuracoes do repositorio.
-Depois do primeiro deploy, associe `delta.orderly.tec.br` ao projeto Pages no painel Cloudflare.
+1. O usuário entra em `/acesso.html` e recebe uma sessão segura.
+2. A interface envia a busca para `POST /api/prospect`; o Worker obtém usuário e tenant da sessão, nunca do corpo enviado pelo navegador.
+3. O Worker cria um `ExtractionJob` idempotente no D1 e chama o webhook n8n.
+4. O n8n mantém o fluxo Serper Maps → Groq → Airtable.
+5. Ao final, o n8n envia os resultados ao callback autenticado do Worker, que grava os leads no D1.
+6. A interface consulta o estado do job e exibe os leads salvos no D1.
 
-## Workflow n8n
+Airtable permanece no fluxo existente durante a transição. O D1 passa a ser a base de dados do produto.
 
-O workflow exportado esta em `n8n/workflows/prospeccao-delta.json`.
-Os valores das credenciais Serper e Groq foram removidos da copia versionada; configure-os como credenciais no n8n antes de importar ou reutilizar essa exportacao.
-O workflow ativo informado continua usando o Airtable como CRM.
+## Stack
+
+- Cloudflare Worker e Static Assets.
+- Cloudflare D1 (`delta-db`, binding `DB`).
+- n8n para execução assíncrona.
+- Serper Maps, Groq e Airtable como integrações do workflow.
+- GitHub Actions para validação de sintaxe, testes e JSON do workflow.
+
+## Configuração
+
+Consulte [docs/operations.md](docs/operations.md) para secrets, variáveis do Worker/n8n e aplicação controlada das migrations.
+
+O arquivo `.dev.vars.example` contém apenas nomes de variáveis e placeholders. Nunca versionar valores reais.
+
+## Migrations
+
+Arquivos SQL em `migrations/` são a fonte versionada do schema. Aplique somente após confirmar o banco remoto correto e conferir o histórico de migrations. Não executar a mesma migration manualmente se ela já estiver registrada.
+
+## Desenvolvimento
+
+Node.js 22:
+- `node --test`
+- `node --check src/index.js`
+- `node --check src/auth.js`
+- `node --check src/extraction-jobs.js`
+
+O workflow de CI valida o repositório. Deploy do Worker e aplicação de migrations remotas são operações separadas e devem ser confirmadas no ambiente Cloudflare.
