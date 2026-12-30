@@ -5,7 +5,7 @@
       "parameters": {
         "path": "/prospect",
         "options": {},
-        "responseMode": "responseNode"
+        "responseMode": "onReceived"
       },
       "id": "c1717c1c-ee44-46ac-a08d-4a49322e5921",
       "name": "Webhook",
@@ -516,23 +516,6 @@
     },
     {
       "parameters": {
-        "respondWith": "json",
-        "responseBody": "={\"ok\":false,\"error\":\"Unauthorized\"}",
-        "options": {
-          "responseCode": 401
-        }
-      },
-      "id": "8cb60d35-b9f4-48c6-9896-810a8f8d97a2",
-      "name": "Responder não autorizado",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.4,
-      "position": [
-        520,
-        40
-      ]
-    },
-    {
-      "parameters": {
         "mode": "runOnceForAllItems",
         "jsCode": "const source = $(\"Dados da Empresa\").all().map(item => item.json);\nconst jobId = $(\"Webhook\").first().json.body.jobId;\nreturn [{ json: { jobId, leads: source.map(item => ({ businessName: item.empresa, phone: item.telefone, website: item.site, message: item.mensagem })) } }];"
       },
@@ -587,23 +570,6 @@
       "typeVersion": 4.2,
       "position": [
         1840,
-        300
-      ]
-    },
-    {
-      "parameters": {
-        "respondWith": "json",
-        "responseBody": "={\"ok\":true}",
-        "options": {
-          "responseCode": 200
-        }
-      },
-      "id": "c7d7c55a-0a38-44aa-8c2a-29f6d3fbd4e4",
-      "name": "Responder Worker",
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.4,
-      "position": [
-        2080,
         300
       ]
     }
@@ -720,13 +686,7 @@
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Responder não autorizado",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
     "Tem telefone válido?": {
@@ -774,17 +734,6 @@
         [
           {
             "node": "Salvar resultado no Delta D1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Salvar resultado no Delta D1": {
-      "main": [
-        [
-          {
-            "node": "Responder Worker",
             "type": "main",
             "index": 0
           }
