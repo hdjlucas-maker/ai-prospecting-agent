@@ -44,6 +44,8 @@ test("sessão não pode selecionar tenant sem associação do usuário", () => {
 
 test("job não pode ser criado em tenant do qual solicitante não participa", () => {
   const db = fixture();
+  const day = db.prepare("SELECT date('now') AS day").get().day;
+  db.prepare("UPDATE daily_usage SET jobs_count=0 WHERE tenant_id='t-a' AND usage_date=?").run(day);
   assert.throws(() => db.exec(`
     INSERT INTO extraction_jobs(id,tenant_id,requested_by_user_id,state_code,city,segment,niche,idempotency_key)
     VALUES ('j-bad','t-a','u-b','RJ','Rio','Serviços','Oficina','request-bad');
