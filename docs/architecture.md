@@ -47,3 +47,17 @@ Credenciais Serper, Groq, Airtable, chaves de sessão e tokens ficam em credenci
 - Integração D1/SQLite compatível: relações entre tenants, sessões, jobs, leads, interações, follow-ups e cotas.
 - Pipeline: repetir a mesma chave de idempotência não duplica o job.
 - Nenhuma rota de lead pode confiar em `tenant_id` vindo do cliente.
+
+
+## Integridade aplicada no D1
+
+As migrations `0003` a `0006` implementam guardas no banco:
+- sessão só pode selecionar tenant associado ao usuário;
+- solicitante de ExtractionJob precisa pertencer ao tenant;
+- lead relacionado ao job precisa pertencer ao mesmo tenant;
+- interações e follow-ups só podem referenciar leads e usuários do mesmo tenant;
+- tenant de um lead não pode ser alterado por update;
+- contadores diários não podem ultrapassar os limites nem ser reduzidos;
+- inserções de jobs e leads atualizam os contadores diários por triggers, com verificação antes da gravação.
+
+As migrations estão versionadas e ainda não foram aplicadas ao D1 remoto. A aplicação será feita na etapa de implantação controlada, após validação do estado real do banco.
