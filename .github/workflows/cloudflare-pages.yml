@@ -50,6 +50,11 @@ jobs:
       - name: Skip deploy when Cloudflare credentials are not configured
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "::notice::Deploy ignorado; configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nos secrets do repositório."
+      - name: Require both integration secrets before production deployment
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && (env.N8N_WEBHOOK_SECRET == '' || env.N8N_CALLBACK_SECRET == '')
+        run: |
+          echo "::error::Configure N8N_WEBHOOK_SECRET e N8N_CALLBACK_SECRET nos GitHub Actions secrets antes do deploy."
+          exit 1
       - name: Require baseline migrations to be already applied
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         shell: bash
