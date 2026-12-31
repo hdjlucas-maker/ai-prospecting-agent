@@ -1,0 +1,10 @@
+{
+  "name": "delta-b2b",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/index.js"
+  }
+}
