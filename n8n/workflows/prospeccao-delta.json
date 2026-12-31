@@ -1,5 +1,5 @@
 {
-  "name": "Prospeccao orderly 2",
+  "name": "Prospeccao Delta B2B",
   "nodes": [
     {
       "parameters": {
@@ -35,6 +35,10 @@
             {
               "name": "nicho",
               "stringValue": "={{ $json.body.nicho }}"
+            },
+            {
+              "name": "jobId",
+              "stringValue": "={{ $json.body.jobId }}"
             }
           ]
         },
@@ -195,24 +199,40 @@
         "fields": {
           "values": [
             {
-              "name": "empresa",
+              "name": "jobId",
+              "stringValue": "={{ $('Edit Fields').item.json.jobId }}"
+            },
+            {
+              "name": "businessName",
               "stringValue": "={{ $('Limit').item.json.title }}"
             },
             {
-              "name": "telefone",
+              "name": "phone",
               "stringValue": "={{ $('Limit').item.json.phoneNumber }}"
             },
             {
-              "name": "site",
-              "stringValue": "={{ $('Limit').item.json.website || 'Sem site' }}"
+              "name": "address",
+              "stringValue": "={{ $('Limit').item.json.address || '' }}"
             },
             {
-              "name": "mensagem",
+              "name": "websiteUrl",
+              "stringValue": "={{ $('Limit').item.json.website || '' }}"
+            },
+            {
+              "name": "digitalGap",
+              "stringValue": "={{ $('Limit').item.json.website ? 'Possui site' : 'Sem site' }}"
+            },
+            {
+              "name": "rating",
+              "stringValue": "={{ $('Limit').item.json.rating }}"
+            },
+            {
+              "name": "reviewCount",
+              "stringValue": "={{ $('Limit').item.json.ratingCount }}"
+            },
+            {
+              "name": "pitch",
               "stringValue": "={{ $json.choices[0].message.content }}"
-            },
-            {
-              "name": "link_whatsapp",
-              "stringValue": "=https://wa.me/{{ $('Limit').item.json.phoneNumber.replace(/\\D/g, '') }}?text={{ encodeURIComponent($json.choices[0].message.content) }}\n"
             }
           ]
         },
@@ -229,231 +249,67 @@
     },
     {
       "parameters": {
-        "operation": "create",
-        "base": {
-          "__rl": true,
-          "value": "appXoanvTgsDTfJyz",
-          "mode": "id"
-        },
-        "table": {
-          "__rl": true,
-          "value": "tbltJDiobTvxSjv9i",
-          "mode": "id"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Valor Estimado": 0,
-            "Lead": "={{ $json.empresa }}",
-            "Status": "Novo",
-            "Telefone": "={{ $json.telefone }}",
-            "Mensagem IA": "={{ $json.mensagem }}",
-            "Observações": "=Site atual: {{ $json.site }} | Nicho: {{ $('Edit Fields').item.json.nicho }} - {{ $('Edit Fields').item.json.cidade }}",
-            "Link WhatsApp": "={{ $json.link_whatsapp }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "Lead",
-              "displayName": "Lead",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Empresa",
-              "displayName": "Empresa",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": true,
-              "removed": true
-            },
-            {
-              "id": "Vendedor",
-              "displayName": "Vendedor",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": true,
-              "removed": true
-            },
-            {
-              "id": "Etapa do Funil",
-              "displayName": "Etapa do Funil",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": true,
-              "removed": true
-            },
-            {
-              "id": "Status",
-              "displayName": "Status",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "options",
-              "options": [
-                {
-                  "name": "Novo",
-                  "value": "Novo"
-                },
-                {
-                  "name": "Contatado",
-                  "value": "Contatado"
-                },
-                {
-                  "name": "Em conversa",
-                  "value": "Em conversa"
-                },
-                {
-                  "name": "Qualificado",
-                  "value": "Qualificado"
-                },
-                {
-                  "name": "Desqualificado",
-                  "value": "Desqualificado"
-                }
-              ],
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Telefone",
-              "displayName": "Telefone",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "E-mail",
-              "displayName": "E-mail",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "Mensagem IA",
-              "displayName": "Mensagem IA",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Link WhatsApp",
-              "displayName": "Link WhatsApp",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Data Abordagem",
-              "displayName": "Data Abordagem",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "Próximo Follow-up",
-              "displayName": "Próximo Follow-up",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "Valor Estimado",
-              "displayName": "Valor Estimado",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Observações",
-              "displayName": "Observações",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "Interações",
-              "displayName": "Interações",
-              "required": false,
-              "defaultMatch": false,
-              "canBeUsedToMatch": true,
-              "display": true,
-              "type": "string",
-              "readOnly": true,
-              "removed": true
-            }
-          ]
-        },
-        "options": {}
+        "jsCode": "const expected = $env.DELTA_WEBHOOK_SECRET;\nconst received = $input.first().json.headers?.['x-delta-webhook-secret'];\nif (!expected || received !== expected) { throw new Error('Unauthorized'); }\nreturn $input.all();"
       },
-      "id": "41b722b0-90ce-4e92-abdd-5d6fa760cfd6",
-      "name": "Airtable",
-      "type": "n8n-nodes-base.airtable",
+      "id": "6e3f0a12-9c24-4a0e-8d31-5a7c19b4e901",
+      "name": "Validar Segredo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((item) => item.json);\nconst jobId = items[0]?.jobId;\nreturn [{ json: { jobId, leads: items } }];"
+      },
+      "id": "2d7a4f80-3b91-4f26-9c10-8b5e2a4d7c12",
+      "name": "Agregar Leads",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         1400,
         440
-      ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ynd4W0G4SZqvo8Kc",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://delta.orderly.tec.br/api/internal/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Delta-Callback-Secret",
+              "value": "={{ $env.DELTA_CALLBACK_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { jobId: $json.jobId, leads: $json.leads } }}",
+        "options": {}
+      },
+      "id": "9a1c6e34-5f28-4b70-a3d9-1c7e4b8f2a56",
+      "name": "Callback Delta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1620,
+        440
+      ]
     }
   ],
   "pinData": {
     "Webhook": [
       {
         "json": {
+          "headers": {
+            "x-delta-webhook-secret": "CONFIGURE_DELTA_WEBHOOK_SECRET"
+          },
           "body": {
+            "jobId": "job-teste",
             "estado": "RJ",
             "cidade": "Duque de Caxias",
             "segmento": "Alimentação",
@@ -465,6 +321,17 @@
   },
   "connections": {
     "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar Segredo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar Segredo": {
       "main": [
         [
           {
@@ -480,6 +347,17 @@
         [
           {
             "node": "Server Maps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Server Maps": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
             "type": "main",
             "index": 0
           }
@@ -502,17 +380,6 @@
         [
           {
             "node": "Limit",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Server Maps": {
-      "main": [
-        [
-          {
-            "node": "Split Out",
             "type": "main",
             "index": 0
           }
@@ -545,7 +412,18 @@
       "main": [
         [
           {
-            "node": "Airtable",
+            "node": "Agregar Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar Leads": {
+      "main": [
+        [
+          {
+            "node": "Callback Delta",
             "type": "main",
             "index": 0
           }

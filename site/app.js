@@ -1,114 +1,169 @@
-const WEBHOOK_URL = "https://n8n1.orderly.tec.br/webhook/prospect";
+(function () {
+  const form = document.getElementById('prospectForm');
+  const btn = document.getElementById('btnSubmit');
+  const statusBox = document.getElementById('statusBox');
+  const leadsList = document.getElementById('leadsList');
+  const badge = document.getElementById('counterBadge');
 
-const form = document.getElementById("prospectForm");
-const btn = document.getElementById("btnSubmit");
-const statusBox = document.getElementById("statusBox");
-const leadsList = document.getElementById("leadsList");
-const badge = document.getElementById("counterBadge");
+  let pollTimer = null;
 
-function showMsg(txt, isErr) {
-  statusBox.className = isErr ? "status err" : "status ok";
-  statusBox.textContent = txt;
-}
-
-function addCard(raw, i) {
-  const d = raw && raw.fields ? raw.fields : (raw || {});
-  const nome = d.Lead || d.empresa || "Empresa";
-  const tel = d.Telefone || d.telefone || "";
-  const msg = (d["Mensagem IA"] || d.mensagem || "").trim();
-  const obs = d["Observações"] || d.site || "";
-
-  let num = String(tel).replace(/\D/g, "");
-  if (num && !num.startsWith("55")) {
-    num = "55" + num;
+  function showMsg(txt, isErr) {
+    statusBox.className = isErr ? 'status err' : 'status ok';
+    statusBox.textContent = txt;
   }
 
-  const wa = d["Link WhatsApp"] || d.link_whatsapp || ("https://wa.me/" + num + "?text=" + encodeURIComponent(msg));
+  function safeWhatsAppUrl(url, pitch, phone) {
+    if (typeof url === 'string' && /^https:\/\/wa\.me\/[0-9]{10,15}(\?text=.*)?$/.test(url)) return url;
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (!digits) return null;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(pitch || '')}`;
+  }
 
-  const el = document.createElement("div");
-  el.className = "lead";
+  function addCard(lead, i) {
+    const nome = lead.business_name || 'Empresa';
+    const tel = lead.phone || '';
+    const msg = lead.pitch || '';
+    const obs = lead.address || lead.website_url || '';
+    const wa = safeWhatsAppUrl(lead.whatsapp_url, msg, lead.phone_e164);
 
-  const h3 = document.createElement("h3");
-  h3.textContent = "#" + (i + 1) + " " + nome;
+    const el = document.createElement('div');
+    el.className = 'lead';
 
-  const meta = document.createElement("div");
-  meta.className = "lead-meta";
-  meta.textContent = tel + (obs ? " • " + obs : "");
+    const h3 = document.createElement('h3');
+    h3.textContent = '#' + (i + 1) + ' ' + nome;
 
-  const body = document.createElement("div");
-  body.className = "lead-msg";
-  body.textContent = msg;
+    const meta = document.createElement('div');
+    meta.className = 'lead-meta';
+    meta.textContent = tel + (obs ? ' • ' + obs : '');
 
-  const actions = document.createElement("div");
-  actions.className = "lead-actions";
+    const body = document.createElement('div');
+    body.className = 'lead-msg';
+    body.textContent = msg;
 
-  const copyBtn = document.createElement("button");
-  copyBtn.type = "button";
-  copyBtn.className = "btn-copy";
-  copyBtn.textContent = "Copiar texto";
-  copyBtn.addEventListener("click", () => {
-    navigator.clipboard.writeText(msg);
-    copyBtn.textContent = "Copiado!";
-    setTimeout(() => {
-      copyBtn.textContent = "Copiar texto";
-    }, 1500);
-  });
+    const actions = document.createElement('div');
+    actions.className = 'lead-actions';
 
-  const waLink = document.createElement("a");
-  waLink.href = wa;
-  waLink.target = "_blank";
-  waLink.rel = "noopener noreferrer";
-  waLink.className = "btn-wa";
-  waLink.textContent = "Chamar no WhatsApp ↗";
-
-  actions.appendChild(copyBtn);
-  actions.appendChild(waLink);
-  el.appendChild(h3);
-  el.appendChild(meta);
-  el.appendChild(body);
-  el.appendChild(actions);
-  leadsList.appendChild(el);
-}
-
-form.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  btn.disabled = true;
-  badge.textContent = "Buscando...";
-  showMsg("Consultando Google Maps e gerando mensagens com IA...", false);
-
-  try {
-    const r = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        estado: document.getElementById("estado").value,
-        cidade: document.getElementById("cidade").value.trim(),
-        segmento: document.getElementById("segmento").value,
-        nicho: document.getElementById("nicho").value.trim()
-      })
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn-copy';
+    copyBtn.textContent = 'Copiar texto';
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(msg);
+      copyBtn.textContent = 'Copiado!';
+      setTimeout(() => { copyBtn.textContent = 'Copiar texto'; }, 1500);
     });
+    actions.appendChild(copyBtn);
 
-    if (!r.ok) {
-      throw new Error("HTTP " + r.status);
+    if (wa) {
+      const waLink = document.createElement('a');
+      waLink.href = wa;
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      waLink.className = 'btn-wa';
+      waLink.textContent = 'Chamar no WhatsApp ↗';
+      actions.appendChild(waLink);
     }
 
-    const res = await r.json();
-    const lista = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
-    leadsList.innerHTML = "";
+    el.appendChild(h3);
+    el.appendChild(meta);
+    el.appendChild(body);
+    el.appendChild(actions);
+    leadsList.appendChild(el);
+  }
 
-    if (!lista.length) {
-      badge.textContent = "0 leads";
-      showMsg("Nenhum lead com telefone válido foi encontrado.", true);
+  function renderStatus(status) {
+    leadsList.textContent = '';
+    if (!status.leads || !status.leads.length) {
+      badge.textContent = status.job.state === 'completed' ? '0 leads' : 'Processando...';
       return;
     }
-
-    lista.forEach((item, i) => addCard(item, i));
-    badge.textContent = lista.length + " leads";
-    showMsg(lista.length + " leads salvos no Airtable e carregados abaixo!", false);
-  } catch (err) {
-    badge.textContent = "Erro";
-    showMsg("Erro ao conectar no n8n (" + err.message + "). Verifique se o workflow está Active e se /webhook/* tem Bypass no Cloudflare Access.", true);
-  } finally {
-    btn.disabled = false;
+    status.leads.forEach(addCard);
+    badge.textContent = status.leads.length + ' leads';
   }
-});
+
+  async function pollJob(jobId, attemptsLeft) {
+    try {
+      const res = await fetch('/api/prospect/' + encodeURIComponent(jobId), { credentials: 'same-origin' });
+      if (res.status === 401) { location.href = '/acesso.html'; return; }
+      const status = await res.json();
+      if (!res.ok) throw new Error(status.error || 'erro');
+      renderStatus(status);
+      showMsg('Cota do dia: ' + status.quota.jobsUsed + '/1 busca e ' + status.quota.leadsUsed + '/10 leads.', false);
+      if (status.job.state === 'completed' || status.job.state === 'failed') {
+        if (status.job.state === 'failed') {
+          showMsg('A busca falhou. Tente novamente mais tarde.', true);
+        }
+        return;
+      }
+      if (attemptsLeft <= 0) {
+        showMsg('A busca ainda está sendo processada. Recarregue em instantes.', false);
+        return;
+      }
+      pollTimer = setTimeout(() => pollJob(jobId, attemptsLeft - 1), 2500);
+    } catch (err) {
+      showMsg('Erro ao acompanhar a busca (' + err.message + ').', true);
+    }
+  }
+
+  async function loadSession() {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.status === 401) {
+        location.href = '/acesso.html';
+        return null;
+      }
+      const data = await res.json();
+      if (!data.access || !data.access.active) {
+        btn.disabled = true;
+        form.style.display = 'none';
+        showMsg('Sua assinatura não está ativa. Libere o acesso para fazer buscas.', true);
+        const link = document.createElement('a');
+        link.href = '/planos.html';
+        link.className = 'btn-wa';
+        link.textContent = 'Ver planos';
+        statusBox.appendChild(link);
+        return null;
+      }
+      return data;
+    } catch {
+      showMsg('Não foi possível verificar sua sessão.', true);
+      return null;
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (pollTimer) clearTimeout(pollTimer);
+    btn.disabled = true;
+    badge.textContent = 'Buscando...';
+    showMsg('Consultando Google Maps e gerando mensagens com IA...', false);
+
+    try {
+      const res = await fetch('/api/prospect', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'content-type': 'application/json',
+          'idempotency-key': crypto.randomUUID(),
+        },
+        body: JSON.stringify({
+          estado: document.getElementById('estado').value,
+          cidade: document.getElementById('cidade').value.trim(),
+          segmento: document.getElementById('segmento').value,
+          nicho: document.getElementById('nicho').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.status === 401) { location.href = '/acesso.html'; return; }
+      if (res.status === 403) { location.href = '/planos.html'; return; }
+      if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
+      pollJob(data.jobId, 30);
+    } catch (err) {
+      badge.textContent = 'Erro';
+      showMsg('Erro ao iniciar a busca (' + err.message + ').', true);
+      btn.disabled = false;
+    }
+  });
+
+  loadSession();
+})();

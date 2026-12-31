@@ -10,6 +10,8 @@ import {
   handleCheckout,
   handleWebhook,
 } from './billing.js';
+import { handleProspect, handleProspectStatus } from './prospect.js';
+import { handleN8nCallback } from './callback.js';
 import { json, sameOrigin } from './http.js';
 
 export default {
@@ -43,6 +45,9 @@ export default {
     if (request.method === 'POST' && pathname === '/api/billing/webhook') {
       return handleWebhook(request, env);
     }
+    if (request.method === 'POST' && pathname === '/api/internal/n8n/callback') {
+      return handleN8nCallback(request, env);
+    }
 
     const auth = await getAuthContext(request, env);
     if (!auth) return json({ error: 'unauthorized' }, 401);
@@ -53,6 +58,15 @@ export default {
     }
     if (request.method === 'GET' && pathname === '/api/billing/status') {
       return handleBillingStatus(env, auth);
+    }
+
+    if (request.method === 'POST' && pathname === '/api/prospect') {
+      if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+      return handleProspect(request, env, auth);
+    }
+    const statusMatch = pathname.match(/^\/api\/prospect\/([A-Za-z0-9_-]{1,64})$/);
+    if (request.method === 'GET' && statusMatch) {
+      return handleProspectStatus(request, env, auth, statusMatch[1]);
     }
 
     return json({ error: 'not_found' }, 404);
