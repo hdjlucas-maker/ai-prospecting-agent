@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planos • Delta B2B</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
+    <a href="acesso.html" class="crm-btn">Entrar</a>
+  </header>
+  <main style="max-width: 860px; margin-top: 48px; display: block;">
+    <h1 style="font-size: 26px; margin-bottom: 8px;">Planos Delta B2B</h1>
+    <p class="sub" style="margin-bottom: 28px;">1 busca por dia, até 10 leads com mensagem de IA, link do WhatsApp e CRM próprio. Acesso liberado após a confirmação do pagamento. Sem teste grátis.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <section class="card">
+        <h2>Mensal</h2>
+        <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 298,97</p>
+        <p class="sub">30 dias de acesso · PIX ou cartão</p>
+        <button type="button" class="btn-wa" data-plan="monthly" style="border: none; cursor: pointer; width: 100%; padding: 12px;">Assinar mensal</button>
+      </section>
+      <section class="card">
+        <h2>Anual</h2>
+        <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 497,99</p>
+        <p class="sub">365 dias de acesso · até 12x · PIX ou cartão</p>
+        <button type="button" class="btn-wa" data-plan="annual" style="border: none; cursor: pointer; width: 100%; padding: 12px;">Assinar anual</button>
+      </section>
+    </div>
+    <div id="statusBox" class="status" style="margin-top: 20px;"></div>
+    <p class="sub" style="margin-top: 24px;">Dúvidas? <a href="mailto:delta@orderly.tec.br" style="color: #34d399;">delta@orderly.tec.br</a></p>
+  </main>
+  <script>
+    const statusBox = document.getElementById('statusBox');
+    function show(msg, err) {
+      statusBox.className = err ? 'status err' : 'status ok';
+      statusBox.textContent = msg;
+    }
+    document.querySelectorAll('[data-plan]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        show('Preparando seu checkout...', false);
+        try {
+          const res = await fetch('/api/billing/checkout', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ plan: btn.dataset.plan }),
+          });
+          if (res.status === 401) {
+            location.href = '/acesso.html';
+            return;
+          }
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'erro');
+          location.href = data.checkoutUrl;
+        } catch (err) {
+          show('Não foi possível abrir o checkout. Tente novamente.', true);
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

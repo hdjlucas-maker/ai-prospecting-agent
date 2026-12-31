@@ -5,6 +5,11 @@ import {
   handleLogout,
   handleMe,
 } from './auth.js';
+import {
+  handleBillingStatus,
+  handleCheckout,
+  handleWebhook,
+} from './billing.js';
 import { json, sameOrigin } from './http.js';
 
 export default {
@@ -35,8 +40,20 @@ export default {
       return handleLogout(request, env);
     }
 
+    if (request.method === 'POST' && pathname === '/api/billing/webhook') {
+      return handleWebhook(request, env);
+    }
+
     const auth = await getAuthContext(request, env);
     if (!auth) return json({ error: 'unauthorized' }, 401);
+
+    if (request.method === 'POST' && pathname === '/api/billing/checkout') {
+      if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+      return handleCheckout(request, env, auth);
+    }
+    if (request.method === 'GET' && pathname === '/api/billing/status') {
+      return handleBillingStatus(env, auth);
+    }
 
     return json({ error: 'not_found' }, 404);
   },
