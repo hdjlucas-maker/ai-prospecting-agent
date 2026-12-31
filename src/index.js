@@ -13,6 +13,7 @@ import {
 import { handleProspect, handleProspectStatus } from './prospect.js';
 import { handleN8nCallback } from './callback.js';
 import { handleListLeads, handleUpdateLead } from './crm.js';
+import { handleMasterAccess, handleMasterCourtesy, handleMasterUsers, isMaster } from './master.js';
 import { json, sameOrigin } from './http.js';
 
 export default {
@@ -52,6 +53,20 @@ export default {
 
     const auth = await getAuthContext(request, env);
     if (!auth) return json({ error: 'unauthorized' }, 401);
+
+    if (pathname.startsWith('/api/master/')) {
+      if (!isMaster(env, auth)) return json({ error: 'forbidden' }, 403);
+      if (request.method === 'GET' && pathname === '/api/master/users') return handleMasterUsers(env);
+      if (request.method === 'POST' && pathname === '/api/master/courtesy') {
+        if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+        return handleMasterCourtesy(request, env, auth);
+      }
+      if (request.method === 'POST' && pathname === '/api/master/access') {
+        if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+        return handleMasterAccess(request, env, auth);
+      }
+      return json({ error: 'not_found' }, 404);
+    }
 
     if (request.method === 'POST' && pathname === '/api/billing/checkout') {
       if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);

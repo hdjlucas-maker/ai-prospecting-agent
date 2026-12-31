@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Master • Delta B2B</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">Delta B2B <span>• Painel Master</span></div>
+    <nav style="display: flex; gap: 12px;">
+      <a href="crm.html" class="crm-btn">CRM</a>
+      <button type="button" id="btnLogout" class="btn-copy">Sair</button>
+    </nav>
+  </header>
+  <main style="max-width: 1200px; display: block;">
+    <h1 style="font-size: 24px; margin-bottom: 8px;">Usuários e Acessos</h1>
+    <div id="statusBox" class="status"></div>
+    <div id="summary" class="sub" style="margin: 12px 0;"></div>
+    <div id="usersList" style="overflow-x: auto;"></div>
+  </main>
+  <script src="master.js"></script>
+</body>
+</html>
