@@ -101,7 +101,8 @@ label {
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
   background: #020617;
   border: 1px solid #334155;

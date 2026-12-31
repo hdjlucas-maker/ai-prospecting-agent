@@ -12,6 +12,7 @@ import {
 } from './billing.js';
 import { handleProspect, handleProspectStatus } from './prospect.js';
 import { handleN8nCallback } from './callback.js';
+import { handleListLeads, handleUpdateLead } from './crm.js';
 import { json, sameOrigin } from './http.js';
 
 export default {
@@ -67,6 +68,15 @@ export default {
     const statusMatch = pathname.match(/^\/api\/prospect\/([A-Za-z0-9_-]{1,64})$/);
     if (request.method === 'GET' && statusMatch) {
       return handleProspectStatus(request, env, auth, statusMatch[1]);
+    }
+
+    if (request.method === 'GET' && pathname === '/api/leads') {
+      return handleListLeads(request, env, auth);
+    }
+    const leadMatch = pathname.match(/^\/api\/leads\/([A-Za-z0-9_-]{1,64})$/);
+    if (request.method === 'PATCH' && leadMatch) {
+      if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+      return handleUpdateLead(request, env, auth, leadMatch[1]);
     }
 
     return json({ error: 'not_found' }, 404);

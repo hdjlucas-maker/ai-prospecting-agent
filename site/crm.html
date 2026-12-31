@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM • Delta B2B</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">Delta B2B <span>• CRM</span></div>
+    <nav style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="index.html" class="crm-btn">Nova busca</a>
+      <a href="planos.html" class="crm-btn">Planos</a>
+      <button type="button" id="btnLogout" class="btn-copy">Sair</button>
+    </nav>
+  </header>
+
+  <main style="max-width: 1200px; display: block;">
+    <div class="panel-head">
+      <h1 style="font-size: 24px;">Meus Leads</h1>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" id="btnKanban" class="btn-copy">Kanban</button>
+        <button type="button" id="btnTable" class="btn-copy">Tabela</button>
+      </div>
+    </div>
+    <div id="statusBox" class="status"></div>
+    <div style="display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap;">
+      <input id="filterSearch" type="search" placeholder="Buscar por empresa ou nota" style="flex: 1; min-width: 220px;" />
+      <select id="filterStage" style="width: 200px;">
+        <option value="">Todas as etapas</option>
+      </select>
+    </div>
+    <div id="kanbanView"></div>
+    <div id="tableView" style="display: none;"></div>
+  </main>
+
+  <script src="crm.js"></script>
+</body>
+</html>
