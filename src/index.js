@@ -1,12 +1,18 @@
-const json = (body, status = 200) => Response.json(body, {
-  status,
-  headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-});
+import {
+  getAuthContext,
+  handleGoogleCallback,
+  handleGoogleStart,
+  handleLogout,
+  handleMe,
+} from './auth.js';
+import { json, sameOrigin } from './http.js';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === 'GET' && url.pathname === '/api/health') {
+    const { pathname } = url;
+
+    if (request.method === 'GET' && pathname === '/api/health') {
       try {
         await env.DB.prepare('SELECT 1 AS ok').first();
         return json({ ok: true, database: 'ok' });
@@ -14,6 +20,24 @@ export default {
         return json({ ok: false, database: 'error' }, 503);
       }
     }
+
+    if (request.method === 'GET' && pathname === '/api/auth/google/start') {
+      return handleGoogleStart(request, env);
+    }
+    if (request.method === 'GET' && pathname === '/api/auth/google/callback') {
+      return handleGoogleCallback(request, env);
+    }
+    if (request.method === 'GET' && pathname === '/api/auth/me') {
+      return handleMe(request, env);
+    }
+    if (request.method === 'POST' && pathname === '/api/auth/logout') {
+      if (!sameOrigin(request)) return json({ error: 'invalid_origin' }, 403);
+      return handleLogout(request, env);
+    }
+
+    const auth = await getAuthContext(request, env);
+    if (!auth) return json({ error: 'unauthorized' }, 401);
+
     return json({ error: 'not_found' }, 404);
   },
 };
