@@ -1,27 +1,21 @@
-# Delta B2B — Orderly
+# Delta B2B — Orderly Prospecção
 
-Aplicação de prospecção B2B servida pelo Cloudflare Worker `delta-orderly` em `delta.orderly.tec.br`, com banco D1 `delta-db`, login Google, assinaturas confirmadas no servidor e CRM próprio.
+Plataforma B2B de prospecção inteligente servida em `https://orderly.tec.br` sobre **Cloudflare Workers + Static Assets + Cloudflare D1**, com login exclusivo via **Google OAuth**, automação de busca/IA via **n8n (Serper Maps + Groq)**, checkout via **InfinitePay** e **CRM próprio**.
 
-## Arquitetura
+## Arquitetura Oficial
+- **Worker & API (`src/`):** Roteamento, autenticação Google OAuth (`src/auth.js`), cobrança e webhooks (`src/billing.js`), disparo de buscas (`src/prospect.js`, `src/extraction-jobs.js`), callback autenticado do n8n (`src/callback.js`), CRM (`src/crm.js`) e Painel Master (`src/master.js`).
+- **Frontend PWA (`site/`):** HTML/CSS/JS puro sem frameworks (`index.html`, `acesso.html`, `crm.html`, `planos.html`, `master.html`, `manifest.webmanifest`, `sw.js`).
+- **Banco de Dados (`migrations/`):** Cloudflare D1 (`delta-db`), migrations `0001` a `0008` com isolamento multi-tenant e cotas por ciclo.
+- **Automação (`n8n/workflows/prospeccao-delta.json`):** Workflow n8n que valida `X-Delta-Webhook-Secret`, busca no Serper Maps, gera mensagens via Groq e devolve os leads em `POST /api/internal/n8n/callback`.
 
-- **Worker + Static Assets:** `src/index.js` e `site/`, configurados em `wrangler.toml`. Regras, chaves e validações ficam no servidor.
-- **D1 (`delta-db`):** schema e guardas versionados em `migrations/` (0001 a 0007). Sem Airtable.
-- **n8n:** `https://n8n1.orderly.tec.br/webhook/prospect` consulta Serper Maps e gera mensagens com Groq, protegido por segredo, e devolve os leads ao callback autenticado do Worker.
-- **Especificação e tickets:** Issue #16 e Issues #17–#24 no GitHub.
+## Regras Comerciais (Issue #25)
+- **Plano Mensal (`R$ 298,97` / 30 dias):** 60 buscas / 600 leads no ciclo, sem limite diário.
+- **Plano Anual (`R$ 497,99` / 365 dias — até 12x):** 2.400 buscas / 24.000 leads no ciclo, sem limite diário.
+- **Upgrade 10% OFF:** Assinantes Mensais que atingem 600 leads no ciclo podem migrar imediatamente para o Anual por `R$ 448,19`.
+- **Conta Master (`hdjlucas@gmail.com`):** Acesso exclusivo a `/master` e cota ilimitada.
 
-## Desenvolvimento e validação
-
-Com Node.js 22:
-
+## Testes e Deploy
 ```bash
-npm run check
 npm test
 ```
-
-Os testes usam SQLite local compatível com D1 e não tocam no banco remoto.
-
-## Segurança e operação
-
-- Nenhuma chave no código: valores reais ficam em secrets do Worker e credenciais do n8n. `GLOSSARY.md` define o vocabulário do produto.
-- Antes de aplicar migrations ou publicar no domínio, conferir o estado remoto e obter aprovação explícita.
-- Não há deploy automático em `main`; merge e publicação são manuais e aprovados pelo Lucas.
+Todo `git push origin main` (após aprovação de todos os testes) dispara o deploy automático no Cloudflare Worker `delta-orderly`.
