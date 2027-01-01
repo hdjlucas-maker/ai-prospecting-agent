@@ -116,7 +116,11 @@
       'Segmento', 'Nicho', 'Nota Google', 'Avaliações', 'Valor Estimado (R$)',
       'Próximo Follow-up', 'Notas', 'Site', 'Mensagem IA',
     ];
-    const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const esc = (v) => {
+      const s = String(v ?? '');
+      const safe = /^\s*[=+\-@]/.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
     const rows = leads.map((l) => [
       l.business_name,
       l.pipeline_stage,
@@ -204,7 +208,7 @@
     const quickRow = document.createElement('div');
     quickRow.style.display = 'flex';
     quickRow.style.gap = '6px';
-    quickRow.style.marginBottom = '8px';
+    quickRow.style.marginBottom = '10px';
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
@@ -233,6 +237,15 @@
     const grid = document.createElement('div');
     grid.className = 'crm-card-grid';
 
+    const rowTop = document.createElement('div');
+    rowTop.style.display = 'grid';
+    rowTop.style.gridTemplateColumns = '1.15fr 0.85fr';
+    rowTop.style.gap = '6px';
+
+    const wrapStage = document.createElement('div');
+    const lblStage = document.createElement('span');
+    lblStage.className = 'mini-label';
+    lblStage.textContent = 'Etapa';
     const fieldStage = document.createElement('select');
     STAGES.forEach((s) => {
       const opt = document.createElement('option');
@@ -241,27 +254,34 @@
       if (s === lead.pipeline_stage) opt.selected = true;
       fieldStage.appendChild(opt);
     });
+    wrapStage.appendChild(lblStage);
+    wrapStage.appendChild(fieldStage);
 
-    const rowInputs = document.createElement('div');
-    rowInputs.style.display = 'grid';
-    rowInputs.style.gridTemplateColumns = '1fr 1fr';
-    rowInputs.style.gap = '6px';
-
+    const wrapVal = document.createElement('div');
+    const lblVal = document.createElement('span');
+    lblVal.className = 'mini-label';
+    lblVal.textContent = 'Valor (R$)';
     const fieldValue = document.createElement('input');
     fieldValue.type = 'number';
     fieldValue.min = '0';
     fieldValue.step = '0.01';
-    fieldValue.title = 'Valor estimado (R$)';
-    fieldValue.placeholder = 'Valor (R$)';
+    fieldValue.placeholder = '0,00';
     fieldValue.value = ((lead.estimated_value_cents || 0) / 100).toFixed(2);
+    wrapVal.appendChild(lblVal);
+    wrapVal.appendChild(fieldValue);
 
+    rowTop.appendChild(wrapStage);
+    rowTop.appendChild(wrapVal);
+
+    const wrapFollow = document.createElement('div');
+    const lblFollow = document.createElement('span');
+    lblFollow.className = 'mini-label';
+    lblFollow.textContent = 'Próximo Follow-up';
     const fieldFollow = document.createElement('input');
     fieldFollow.type = 'date';
-    fieldFollow.title = 'Data do próximo follow-up';
     fieldFollow.value = (lead.next_followup_at || '').slice(0, 10);
-
-    rowInputs.appendChild(fieldValue);
-    rowInputs.appendChild(fieldFollow);
+    wrapFollow.appendChild(lblFollow);
+    wrapFollow.appendChild(fieldFollow);
 
     const fieldNotes = document.createElement('textarea');
     fieldNotes.rows = 2;
@@ -287,7 +307,7 @@
       }
     });
 
-    [fieldStage, rowInputs, fieldNotes, save].forEach((n) => grid.appendChild(n));
+    [rowTop, wrapFollow, fieldNotes, save].forEach((n) => grid.appendChild(n));
     el.appendChild(grid);
     return el;
   }
@@ -420,6 +440,19 @@
       tr.appendChild(tdNotes);
 
       const tdAct = document.createElement('td');
+      tdAct.style.display = 'flex';
+      tdAct.style.gap = '6px';
+      const cp = document.createElement('button');
+      cp.type = 'button';
+      cp.className = 'btn-copy';
+      cp.textContent = 'Copiar';
+      cp.addEventListener('click', () => {
+        navigator.clipboard.writeText(lead.pitch || '');
+        cp.textContent = '✓';
+        setTimeout(() => { cp.textContent = 'Copiar'; }, 1200);
+      });
+      tdAct.appendChild(cp);
+
       const wa = safeWa(lead);
       if (wa) {
         const a = document.createElement('a');

@@ -1,4 +1,7 @@
 node_modules/
-.dev.vars
 .wrangler/
-.scratch/
+.dev.vars
+.env
+.env.*
+FLUXO-*.json
+*-secret*.json

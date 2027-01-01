@@ -18,6 +18,14 @@ function cleanUrl(value) {
   return str;
 }
 
+export function sanitizeCsvCell(value) {
+  const str = String(value ?? '');
+  if (/^[\s]*[=+\-@]/.test(str)) {
+    return "'" + str;
+  }
+  return str;
+}
+
 export function normalizeLeadLinks(lead = {}) {
   const websiteUrl = cleanUrl(lead.websiteUrl);
   let instagramUrl = cleanUrl(lead.instagramUrl);

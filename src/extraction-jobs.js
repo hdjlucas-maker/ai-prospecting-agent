@@ -22,8 +22,11 @@ export async function getCycleQuota(env, tenantId, master = false) {
   const isAnnual = sub?.status === 'active' && sub.current_period_end > now && sub.plan_code === 'annual';
   const isMonthly = sub?.status === 'active' && sub.current_period_end > now && sub.plan_code !== 'annual';
   const hasCourtesy = Boolean(sub?.courtesy_until && sub.courtesy_until > now);
+  const windowDays = isAnnual ? 365 : 30;
   const cycleStart = isAnnual || isMonthly
-    ? (sub.current_period_start || new Date(Date.parse(sub.current_period_end) - (isAnnual ? 365 : 30) * 86400000).toISOString())
+    ? (sub.current_period_start && sub.current_period_start <= now
+        ? sub.current_period_start
+        : new Date(Date.parse(now) - windowDays * 86400000).toISOString())
     : (hasCourtesy ? new Date(Date.parse(sub.courtesy_until) - 7 * 86400000).toISOString() : now);
 
   const cycleJobs = await env.DB.prepare(`
@@ -172,7 +175,7 @@ export async function getJobStatus(env, tenantId, jobId, master = false) {
       estado: job.state_code,
       cidade: job.city,
       segmento: job.segment,
-      nicho: job.niche,
+      nicho: job.nicho,
       requestedLeads: job.requested_leads ?? 10,
       resultCount: job.result_count,
       errorMessage: job.error_message,

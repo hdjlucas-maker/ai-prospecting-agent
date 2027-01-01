@@ -1,4 +1,4 @@
-const CACHE_NAME = 'delta-b2b-v3';
+const CACHE_NAME = 'delta-b2b-v4';
 const ASSETS = [
   '/',
   '/index.html',

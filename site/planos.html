@@ -8,11 +8,14 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
   <header>
     <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
-    <nav style="display: flex; gap: 10px;"><a href="/" class="crm-btn">← Busca</a><a href="/acesso" class="crm-btn">Entrar</a></nav>
+    <nav id="planosNav" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <a href="/" class="crm-btn">← Busca</a>
+      <a href="/crm" class="crm-btn">CRM &amp; Funil</a>
+      <a id="planosLogin" href="/acesso" class="crm-btn">Entrar</a>
+    </nav>
   </header>
   <main style="max-width: 860px; margin-top: 48px; display: block;">
     <h1 style="font-size: 26px; margin-bottom: 8px;">Planos Delta B2B</h1>
@@ -23,12 +26,12 @@
         <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 298,97</p>
         <p class="sub" style="margin-bottom: 12px;">30 dias de acesso · PIX ou cartão</p>
         <ul style="font-size: 13px; color: #cbd5e1; line-height: 1.7; margin: 0 0 18px 18px;">
-          <li><strong>600 leads no ciclo</strong> (60 buscas de 10 leads)</li>
+          <li><strong>600 leads no ciclo</strong> (use de 1 a 50 por busca)</li>
           <li>Sem limite diário — use quando quiser no mês</li>
-          <li>Mensagens com IA + WhatsApp + CRM completo</li>
+          <li>Mensagens com IA + WhatsApp + Planilha + CRM</li>
           <li>Upgrade para Anual com <strong>10% OFF</strong> se atingir o limite</li>
         </ul>
-        <button type="button" class="btn-wa" data-plan="monthly" style="border: none; cursor: pointer; width: 100%; padding: 12px;">Assinar mensal</button>
+        <button type="button" class="btn-wa" data-plan="monthly" style="border: none; cursor: pointer; width: 100%; justify-content: center; padding: 12px;">Assinar mensal</button>
       </section>
       <section class="card" style="border-color: #10b981;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -38,21 +41,20 @@
         <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 497,99</p>
         <p class="sub" style="margin-bottom: 12px;">365 dias de acesso · até 12x de R$ 41,50 · PIX ou cartão</p>
         <ul style="font-size: 13px; color: #cbd5e1; line-height: 1.7; margin: 0 0 18px 18px;">
-          <li><strong>24.000 leads no ciclo</strong> (2.400 buscas · equiv. 2.000/mês)</li>
+          <li><strong>24.000 leads no ciclo</strong> (equiv. 2.000/mês)</li>
           <li><strong>40x mais leads</strong> e custo por lead <strong>25x menor</strong></li>
           <li>Sem limite diário — prospecção livre durante o ano</li>
-          <li>Mensagens com IA + WhatsApp + CRM completo</li>
+          <li>Mensagens com IA + WhatsApp + Planilha + CRM</li>
         </ul>
-        <button type="button" class="btn-wa" data-plan="annual" style="border: none; cursor: pointer; width: 100%; padding: 12px;">Assinar anual</button>
+        <button type="button" class="btn-wa" data-plan="annual" style="border: none; cursor: pointer; width: 100%; justify-content: center; padding: 12px;">Assinar anual</button>
       </section>
     </div>
-
     <section class="card" style="margin-top: 28px;">
       <h2 style="font-size: 18px; margin-bottom: 14px;">Perguntas Frequentes (FAQ)</h2>
       <div style="display: grid; gap: 14px; font-size: 13px; color: #cbd5e1; line-height: 1.6;">
         <div>
           <strong style="color: #f8fafc;">Qual a diferença entre o Plano Mensal e o Plano Anual?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">Ambos liberam todas as ferramentas da plataforma (busca no Maps, geração de abordagem com IA, link direto para WhatsApp e CRM próprio). A diferença está na capacidade e no custo-benefício: o Plano Mensal entrega 600 leads (60 buscas) em 30 dias (30% da capacidade mensal), enquanto o Plano Anual entrega 24.000 leads (2.400 buscas) em 365 dias — o equivalente a 2.000 leads por mês.</p>
+          <p style="color: #94a3b8; margin-top: 4px;">Ambos liberam todas as ferramentas da plataforma (busca no Maps, geração de abordagem com IA, link direto para WhatsApp, exportação de Planilha e CRM próprio). A diferença está na capacidade: o Plano Mensal entrega 600 leads em 30 dias, enquanto o Plano Anual entrega 24.000 leads em 365 dias — equivalente a 2.000 leads por mês.</p>
         </div>
         <div>
           <strong style="color: #f8fafc;">Por que o Plano Anual é mais vantajoso?</strong>
@@ -60,7 +62,7 @@
         </div>
         <div>
           <strong style="color: #f8fafc;">Existe limite de buscas por dia?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">Não. A franquia é contabilizada pelo ciclo total da sua licença (30 dias no Mensal ou 365 dias no Anual). Você pode concentrar suas buscas em dias específicos de campanha ou distribuí-las ao longo do período.</p>
+          <p style="color: #94a3b8; margin-top: 4px;">Não. A franquia é contabilizada pelo ciclo total da sua licença (30 dias no Mensal ou 365 dias no Anual) e você escolhe no mediador quantos leads deseja puxar por vez.</p>
         </div>
         <div>
           <strong style="color: #f8fafc;">O que acontece se eu atingir os 600 leads antes dos 30 dias no Plano Mensal?</strong>
@@ -68,7 +70,6 @@
         </div>
       </div>
     </section>
-
     <div id="statusBox" class="status" style="margin-top: 20px;"></div>
     <p class="sub" style="margin-top: 24px;">Dúvidas? <a href="mailto:delta@orderly.tec.br" style="color: #34d399;">delta@orderly.tec.br</a></p>
   </main>
@@ -102,6 +103,23 @@
         }
       });
     });
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        if (!me || !me.user) return;
+        const loginLink = document.getElementById('planosLogin');
+        if (loginLink) loginLink.remove();
+        const nav = document.getElementById('planosNav');
+        if (me.isMaster) {
+          const m = document.createElement('a');
+          m.href = '/master';
+          m.className = 'crm-btn';
+          m.style.borderColor = '#10b981';
+          m.textContent = 'Painel Master';
+          nav.appendChild(m);
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>

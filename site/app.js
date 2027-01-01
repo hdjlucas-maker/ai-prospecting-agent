@@ -160,7 +160,7 @@
       'Total Avaliações', 'Cidade', 'UF', 'Segmento', 'Nicho', 'Endereço',
       'Site / Link', 'Etapa CRM', 'Mensagem de Abordagem',
     ];
-    const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const esc = (v) => { const s = String(v ?? ''); const safe = /^\s*[=+\-@]/.test(s) ? "'" + s : s; return '"' + safe.replace(/"/g, '""') + '"'; };
     const rows = leads.map((l) => [
       l.business_name,
       l.score ?? '',
@@ -259,7 +259,7 @@
 
     const msgBox = document.createElement('textarea');
     msgBox.className = 'lead-msg';
-    msgBox.rows = 4;
+    msgBox.rows = 5;
     msgBox.value = lead.pitch || '';
     el.appendChild(msgBox);
 
