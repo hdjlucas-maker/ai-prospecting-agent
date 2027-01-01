@@ -3,37 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRM • Delta B2B</title>
+  <title>CRM &amp; Planilha • Delta B2B</title>
   <link rel="icon" href="favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
   <header>
-    <div class="brand">Delta B2B <span>• CRM</span></div>
-    <nav style="display: flex; gap: 12px; flex-wrap: wrap;">
-      <a href="index.html" class="crm-btn">Nova busca</a>
-      <a href="planos.html" class="crm-btn">Planos</a>
+    <div class="brand">Delta B2B <span>• CRM &amp; Controle Comercial</span></div>
+    <nav style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <a href="/" class="crm-btn">+ Nova busca</a>
+      <a href="/planos" class="crm-btn">Planos</a>
       <button type="button" id="btnLogout" class="btn-copy">Sair</button>
     </nav>
   </header>
 
-  <main style="max-width: 1200px; display: block;">
+  <main style="max-width: 1420px; display: block;">
     <div class="panel-head">
-      <h1 style="font-size: 24px;">Meus Leads</h1>
-      <div style="display: flex; gap: 8px;">
-        <button type="button" id="btnKanban" class="btn-copy">Kanban</button>
-        <button type="button" id="btnTable" class="btn-copy">Tabela</button>
+      <div>
+        <h1 style="font-size: 24px;">Meus Leads &amp; Pipeline de Vendas</h1>
+        <p class="sub" style="margin: 2px 0 0;">Arraste cards entre etapas no Kanban, agende follow-ups ou baixe tudo em Planilha.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="btnKanban" class="btn-copy active">Kanban</button>
+        <button type="button" id="btnTable" class="btn-copy">Planilha / Tabela</button>
+        <button type="button" id="btnExportCsv" class="btn-wa">📥 Exportar Planilha (.CSV)</button>
       </div>
     </div>
+
+    <section class="kpi-grid">
+      <div class="kpi-card"><span>Leads Filtrados</span><strong id="kpiTotal">0</strong></div>
+      <div class="kpi-card"><span>🔥 Alta Oportunidade (75+)</span><strong id="kpiHot">0</strong></div>
+      <div class="kpi-card"><span>Em Negociação</span><strong id="kpiActive">0</strong></div>
+      <div class="kpi-card"><span>💰 Valor em Pipeline</span><strong id="kpiPipeline">R$ 0,00</strong></div>
+      <div class="kpi-card"><span>🏆 Contratos Fechados</span><strong id="kpiWon">R$ 0,00</strong></div>
+    </section>
+
     <div id="statusBox" class="status"></div>
+
     <div style="display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap;">
-      <input id="filterSearch" type="search" placeholder="Buscar por empresa ou nota" style="flex: 1; min-width: 220px;" />
-      <select id="filterStage" style="width: 200px;">
+      <input id="filterSearch" type="search" placeholder="Buscar por empresa, cidade, nicho, telefone ou nota..." style="flex: 1; min-width: 240px;" />
+      <select id="filterStage" style="width: 190px;">
         <option value="">Todas as etapas</option>
       </select>
+      <select id="filterSiteType" style="width: 205px;">
+        <option value="">Toda presença digital</option>
+        <option value="sem-site">🚨 Sem site</option>
+        <option value="so-instagram">📱 Só Instagram / Bio</option>
+        <option value="cardapio-digital">🍽️ Só cardápio digital</option>
+        <option value="site-gratuito">🔧 Site básico / gratuito</option>
+        <option value="site-proprio">🌐 Possui site próprio</option>
+      </select>
+      <select id="sortOrder" style="width: 195px;">
+        <option value="score">Ordenar: Maior Score 🔥</option>
+        <option value="recent">Ordenar: Mais recentes</option>
+        <option value="value">Ordenar: Maior valor (R$)</option>
+      </select>
     </div>
+
     <div id="kanbanView"></div>
     <div id="tableView" style="display: none;"></div>
   </main>

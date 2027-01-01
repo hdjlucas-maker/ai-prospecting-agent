@@ -8,61 +8,109 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
   <header>
-    <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
+    <div class="brand">Delta B2B <span>• Máquina de Prospecção &amp; CRM</span></div>
     <nav id="topNav" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-      <a href="/crm" class="crm-btn">CRM</a>
+      <div id="quotaPill" class="quota-pill" style="display: none;">
+        <div class="quota-track"><div id="quotaFill" class="quota-fill" style="width: 100%;"></div></div>
+        <span id="quotaLabel">Carregando saldo...</span>
+      </div>
+      <a href="/crm" class="crm-btn">CRM &amp; Funil</a>
       <a href="/planos" class="crm-btn">Planos</a>
+      <a href="/como-usar.html" class="crm-btn">Como usar</a>
       <a id="navLogin" href="/acesso" class="crm-btn">Entrar</a>
     </nav>
   </header>
 
   <main>
     <section class="card hero-space">
-      <h1>Nova Busca de Leads</h1>
-      <p class="sub">Busque empresas reais no Maps, gere abordagens com IA e acompanhe seus leads no CRM.</p>
+      <h1>Nova Busca de Clientes</h1>
+      <p class="sub">Encontre empresas no Google Maps para qualquer segmento, gere abordagens personalizadas com IA e organize tudo em Planilha ou no CRM.</p>
 
       <form id="prospectForm">
         <div class="row">
           <div class="field">
             <label for="estado">UF</label>
             <select id="estado">
-              <option value="RJ" selected>RJ</option>
-              <option value="SP">SP</option>
-              <option value="MG">MG</option>
-              <option value="ES">ES</option>
-              <option value="PR">PR</option>
-              <option value="SC">SC</option>
-              <option value="RS">RS</option>
+              <option value="AC">AC</option>
+              <option value="AL">AL</option>
+              <option value="AP">AP</option>
+              <option value="AM">AM</option>
               <option value="BA">BA</option>
-              <option value="GO">GO</option>
+              <option value="CE">CE</option>
               <option value="DF">DF</option>
+              <option value="ES">ES</option>
+              <option value="GO">GO</option>
+              <option value="MA">MA</option>
+              <option value="MT">MT</option>
+              <option value="MS">MS</option>
+              <option value="MG">MG</option>
+              <option value="PA">PA</option>
+              <option value="PB">PB</option>
+              <option value="PR">PR</option>
+              <option value="PE">PE</option>
+              <option value="PI">PI</option>
+              <option value="RJ" selected>RJ</option>
+              <option value="RN">RN</option>
+              <option value="RS">RS</option>
+              <option value="RO">RO</option>
+              <option value="RR">RR</option>
+              <option value="SC">SC</option>
+              <option value="SP">SP</option>
+              <option value="SE">SE</option>
+              <option value="TO">TO</option>
             </select>
           </div>
           <div class="field">
             <label for="cidade">Cidade / Bairro</label>
-            <input id="cidade" type="text" required placeholder="Ex: Duque de Caxias" />
+            <input id="cidade" type="text" required placeholder="Ex: Bangu, Centro, Campinas..." />
           </div>
         </div>
 
         <div class="field">
-          <label for="segmento">Segmento</label>
+          <label for="segmento">Segmento de Mercado</label>
           <select id="segmento">
-            <option value="Alimentação">Alimentação</option>
-            <option value="Saúde">Saúde &amp; Clínicas</option>
-            <option value="Beleza">Beleza &amp; Estética</option>
-            <option value="Serviços">Serviços &amp; Oficinas</option>
-            <option value="Comércio">Comércio &amp; Lojas</option>
-            <option value="Construção">Imobiliário &amp; Construção</option>
-            <option value="Consultoria">Escritórios &amp; Consultoria</option>
+            <option value="Saúde">Saúde, Clínicas &amp; Odonto</option>
+            <option value="Alimentação">Alimentação, Restaurantes &amp; Delivery</option>
+            <option value="Beleza">Beleza, Salões &amp; Estética</option>
+            <option value="Serviços">Serviços, Oficinas &amp; Manutenção</option>
+            <option value="Comércio">Comércio, Lojas &amp; Varejo</option>
+            <option value="Construção">Imobiliário, Arquitetura &amp; Construção</option>
+            <option value="Consultoria">Advocacia, Contabilidade &amp; Consultoria</option>
+            <option value="Educação">Educação, Cursos &amp; Escolas</option>
+            <option value="Fitness">Academias, Pilates &amp; Esportes</option>
+            <option value="Pet">Pet Shops &amp; Clínicas Veterinárias</option>
+            <option value="Indústria">Indústria, Atacado &amp; Logística</option>
+            <option value="Outros">Outros Segmentos</option>
           </select>
         </div>
 
         <div class="field">
-          <label for="nicho">Nicho Específico</label>
-          <input id="nicho" type="text" required placeholder="Ex: Dentista, Hamburgueria, Oficina..." />
+          <label for="nicho">Nicho Específico <small>ou clique numa sugestão</small></label>
+          <input id="nicho" type="text" required placeholder="Ex: Fisioterapia, Hamburgueria, Energia Solar..." />
+          <div id="nicheChips" class="chip-row"></div>
+        </div>
+
+        <div class="field">
+          <label for="oferta">Sua Oferta Comercial <small>salvo automaticamente</small></label>
+          <input id="oferta" type="text" maxlength="160" placeholder="Ex: Criação de sites, Tráfego Pago, Contabilidade, Energia Solar..." />
+        </div>
+
+        <div class="mediator-box">
+          <label for="quantidade">Mediador de Quantidade de Leads <small id="quotaInlineHint">por busca</small></label>
+          <div id="presetRow" class="preset-row">
+            <button type="button" class="preset-btn" data-qty="5">5</button>
+            <button type="button" class="preset-btn active" data-qty="10">10</button>
+            <button type="button" class="preset-btn" data-qty="20">20</button>
+            <button type="button" class="preset-btn" data-qty="30">30</button>
+            <button type="button" class="preset-btn" data-qty="50">50</button>
+          </div>
+          <input id="quantidade" type="range" min="1" max="50" step="1" value="10" />
+          <div class="mediator-hint">
+            <span>Extrair até <strong id="qtyValueLabel">10 leads</strong> agora</span>
+            <span id="remainingLabel">Ciclo mensal/anual</span>
+          </div>
         </div>
 
         <button id="btnSubmit" type="submit">Buscar 10 Leads &amp; Gerar Mensagens</button>
@@ -73,11 +121,30 @@
 
     <section>
       <div class="panel-head">
-        <h2>Leads Gerados</h2>
+        <div>
+          <h2>Leads &amp; Propostas Geradas</h2>
+          <p class="sub" style="margin: 2px 0 0;">Ordenados automaticamente pelos leads mais quentes (Score de Oportunidade) e já salvos no seu CRM.</p>
+        </div>
         <span id="counterBadge" class="badge">Pronto</span>
       </div>
+
+      <div id="resultsToolbar" class="toolbar" style="display: none;">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button type="button" class="btn-copy active" data-filter="all">Todos</button>
+          <button type="button" class="btn-copy" data-filter="gap">🔥 Sem site / Básico</button>
+          <button type="button" class="btn-copy" data-filter="top">⭐ Nota 4.5+</button>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" id="btnExportSearchCsv" class="btn-copy">📥 Baixar Planilha (.CSV)</button>
+          <a href="/crm" class="crm-btn">Abrir no CRM Kanban →</a>
+        </div>
+      </div>
+
       <div id="leadsList">
-        <div class="empty">Preencha os campos ao lado para iniciar a busca.</div>
+        <div class="empty">
+          Escolha o estado, cidade, segmento, o que você vende e quantos leads deseja extrair.<br />
+          A ferramenta localiza os clientes no Maps, diagnostica falhas digitais, cria a proposta pronta para o WhatsApp e salva tudo no CRM e Planilha.
+        </div>
       </div>
     </section>
   </main>

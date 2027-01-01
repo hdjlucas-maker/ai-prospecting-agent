@@ -21,12 +21,14 @@ test('o webhook valida o segredo antes de consultar Serper ou Groq', () => {
   assert.match(JSON.stringify(guard.parameters), /x-delta-webhook-secret/);
   assert.ok(connects('Webhook', guard.name));
   assert.ok(connects(guard.name, 'Edit Fields'));
-  assert.ok(connects('Edit Fields', 'Server Maps'));
+  assert.ok(connects('Edit Fields', 'Montar Paginas'));
+  assert.ok(connects('Montar Paginas', 'Server Maps'));
 });
 
-test('o fluxo preserva Serper Maps, limite de 10 e Groq com jobId', () => {
+test('o fluxo preserva Serper Maps, quantidade dinâmica até 50 e Groq com jobId e oferta', () => {
   assert.match(JSON.stringify(byName['Server Maps'].parameters), /google\.serper\.dev\/maps/);
-  assert.equal(byName.Limit.parameters.maxItems, 10);
+  assert.match(JSON.stringify(byName['Edit Fields'].parameters), /quantidade/);
+  assert.match(JSON.stringify(byName.Limit.parameters), /quantidade/);
   assert.match(JSON.stringify(byName['IA GROQ API'].parameters), /api\.groq\.com/);
   assert.match(JSON.stringify(byName['Edit Fields'].parameters), /jobId/);
 });

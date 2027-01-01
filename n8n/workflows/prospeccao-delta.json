@@ -1,45 +1,41 @@
 {
-  "name": "Prospeccao Delta B2B",
+  "name": "Prospeccao Delta B2B v3",
   "nodes": [
     {
       "parameters": {
-        "path": "/prospect",
+        "httpMethod": "POST",
+        "path": "prospect",
+        "responseMode": "onReceived",
         "options": {}
       },
       "id": "c1717c1c-ee44-46ac-a08d-4a49322e5921",
       "name": "Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 1.1,
-      "position": [
-        220,
-        140
-      ],
+      "position": [200, 180],
       "webhookId": "0907b4a5-fb8b-46e0-95a0-53f6e9713fe5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const expected = (typeof $env !== 'undefined' && $env.DELTA_WEBHOOK_SECRET) ? $env.DELTA_WEBHOOK_SECRET : '';\nconst received = $input.first().json.headers?.['x-delta-webhook-secret'];\nif (expected && received !== expected) { throw new Error('Unauthorized'); }\nif (!received) { throw new Error('Unauthorized'); }\nreturn $input.all();"
+      },
+      "id": "6e3f0a12-9c24-4a0e-8d31-5a7c19b4e901",
+      "name": "Validar Segredo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [380, 180]
     },
     {
       "parameters": {
         "fields": {
           "values": [
-            {
-              "name": "estado",
-              "stringValue": "={{ $json.body.estado }}"
-            },
-            {
-              "name": "cidade",
-              "stringValue": "={{ $json.body.cidade }}"
-            },
-            {
-              "name": "segmento",
-              "stringValue": "={{ $json.body.segmento }}"
-            },
-            {
-              "name": "nicho",
-              "stringValue": "={{ $json.body.nicho }}"
-            },
-            {
-              "name": "jobId",
-              "stringValue": "={{ $json.body.jobId }}"
-            }
+            { "name": "estado", "stringValue": "={{ $json.body.estado }}" },
+            { "name": "cidade", "stringValue": "={{ $json.body.cidade }}" },
+            { "name": "segmento", "stringValue": "={{ $json.body.segmento }}" },
+            { "name": "nicho", "stringValue": "={{ $json.body.nicho }}" },
+            { "name": "jobId", "stringValue": "={{ $json.body.jobId }}" },
+            { "name": "quantidade", "stringValue": "={{ Math.min(Math.max(Number($json.body.quantidade ?? 10), 1), 50) }}" },
+            { "name": "oferta", "stringValue": "={{ $json.body.oferta || 'sites profissionais, posicionamento no Google e automacao comercial' }}" }
           ]
         },
         "options": {}
@@ -48,10 +44,46 @@
       "name": "Edit Fields",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.2,
-      "position": [
-        380,
-        380
-      ]
+      "position": [560, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Edit Fields').first().json;\nconst qty = Math.min(Math.max(Number(cfg.quantidade) || 10, 1), 50);\nconst pages = Math.min(3, Math.max(1, Math.ceil((qty * 1.3) / 20)));\nconst out = [];\nfor (let page = 1; page <= pages; page++) {\n  out.push({ json: { ...cfg, page, num: 20 }, pairedItem: { item: 0 } });\n}\nreturn out;"
+      },
+      "id": "a6-montar-paginas",
+      "name": "Montar Paginas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/maps",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-KEY", "value": "CONFIGURE_SERPER_CREDENTIAL_IN_N8N" }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            { "name": "q", "value": "={{ $json.nicho }} em {{ $json.cidade }} {{ $json.estado }}" },
+            { "name": "gl", "value": "br" },
+            { "name": "hl", "value": "pt-br" },
+            { "name": "num", "value": "20" },
+            { "name": "page", "value": "={{ $json.page }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9b0c2d2f-6efe-41de-8eee-159e028819d8",
+      "name": "Server Maps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [920, 180],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -62,103 +94,39 @@
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "position": [
-        680,
-        400
-      ]
+      "position": [1100, 180]
     },
     {
       "parameters": {
         "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose"
-          },
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
           "conditions": [
             {
               "id": "66754772-2146-4b2a-9b4b-c9ed2e09e1ec",
               "leftValue": "={{ $json.phoneNumber }}",
               "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "exists",
-                "singleValue": true
-              }
+              "operator": { "type": "string", "operation": "exists", "singleValue": true }
             }
           ],
           "combinator": "and"
         },
-        "options": {
-          "looseTypeValidation": true
-        }
+        "options": { "looseTypeValidation": true }
       },
       "id": "b81c36a4-ecf5-49cc-970f-77ef70f5c8d0",
       "name": "Filter",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2,
-      "position": [
-        760,
-        180
-      ]
+      "position": [1260, 180]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://google.serper.dev/maps",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "X-API-KEY",
-              "value": "CONFIGURE_SERPER_CREDENTIAL_IN_N8N"
-            }
-          ]
-        },
-        "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "q",
-              "value": "={{ $json.nicho }} em {{ $json.cidade }} {{ $json.estado }}"
-            },
-            {
-              "name": "gl",
-              "value": "br"
-            },
-            {
-              "name": "hl",
-              "value": "pt-br"
-            },
-            {
-              "name": "num",
-              "value": "10"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "id": "9b0c2d2f-6efe-41de-8eee-159e028819d8",
-      "name": "Server Maps",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.1,
-      "position": [
-        540,
-        160
-      ]
-    },
-    {
-      "parameters": {
-        "maxItems": 10
+        "jsCode": "const qty = Math.min(Math.max(Number($('Edit Fields').first().json.quantidade) || 10, 1), 50);\nconst seen = new Set();\nconst out = [];\nconst all = $input.all();\nfor (let i = 0; i < all.length; i++) {\n  const j = all[i].json || {};\n  const digits = String(j.phoneNumber || '').replace(/\\D/g, '');\n  if (!digits || seen.has(digits)) continue;\n  seen.add(digits);\n  out.push({ json: j, pairedItem: { item: i } });\n  if (out.length >= qty) break;\n}\nreturn out;"
       },
       "id": "85901b75-1c0d-4bf6-b1a8-720cf9e19c8a",
       "name": "Limit",
-      "type": "n8n-nodes-base.limit",
-      "typeVersion": 1,
-      "position": [
-        920,
-        400
-      ]
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1420, 180]
     },
     {
       "parameters": {
@@ -167,73 +135,39 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer CONFIGURE_GROQ_CREDENTIAL_IN_N8N"
-            }
+            { "name": "Authorization", "value": "Bearer CONFIGURE_GROQ_CREDENTIAL_IN_N8N" }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\"model\":\"openai/gpt-oss-20b\",\"temperature\":0.7,\"max_completion_tokens\":600,\"messages\":[{\"role\":\"system\",\"content\":\"Voce e um especialista em prospeccao B2B da Delta (agencia de sites, integracoes e automacao). Escreva uma mensagem curta de WhatsApp (maximo 4 linhas), direta, amigavel e sem parecer robo. Analise se a empresa nao tem site ou usa apenas link de Instagram/cardapio generico e use isso como gancho natural para oferecer ajuda.\"},{\"role\":\"user\",\"content\":\"Empresa: {{ $json.title }} | Segmento: {{ $json.type }} | Endereco: {{ $json.address }} | Site atual: {{ $json.website || 'Nao possui site' }} | Nota no Google: {{ $json.rating || 'Sem nota' }} ({{ $json.ratingCount || 0 }} avaliacoes).\"}]}\n",
+        "jsonBody": "={\"model\":\"openai/gpt-oss-20b\",\"temperature\":0.7,\"max_completion_tokens\":600,\"messages\":[{\"role\":\"system\",\"content\":\"Voce e um especialista em prospeccao comercial B2B. Escreva uma mensagem curta de WhatsApp (maximo 4 linhas), direta, natural e consultiva, sem colchetes ou placeholders vazios. Adapte o gancho para o segmento da empresa e para a oferta comercial informada.\"},{\"role\":\"user\",\"content\":\"Oferta comercial: {{ $('Edit Fields').first().json.oferta }} | Empresa alvo: {{ $json.title }} | Categoria: {{ $json.category || $json.type || $('Edit Fields').first().json.nicho }} | Endereco: {{ $json.address }} | Site atual: {{ $json.website || 'Nao possui site' }} | Nota no Google: {{ $json.rating || 'Sem nota' }} ({{ $json.ratingCount || 0 }} avaliacoes).\"}]}\n",
         "options": {
-          "batching": {
-            "batch": {
-              "batchSize": 2,
-              "batchInterval": 1500
-            }
-          }
+          "batching": { "batch": { "batchSize": 2, "batchInterval": 2000 } }
         }
       },
       "id": "7d16a18e-1eae-4b6c-942b-80b68a2703c8",
       "name": "IA GROQ API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [
-        1000,
-        160
-      ]
+      "position": [1600, 180],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "fields": {
           "values": [
-            {
-              "name": "jobId",
-              "stringValue": "={{ $('Edit Fields').item.json.jobId }}"
-            },
-            {
-              "name": "businessName",
-              "stringValue": "={{ $('Limit').item.json.title }}"
-            },
-            {
-              "name": "phone",
-              "stringValue": "={{ $('Limit').item.json.phoneNumber }}"
-            },
-            {
-              "name": "address",
-              "stringValue": "={{ $('Limit').item.json.address || '' }}"
-            },
-            {
-              "name": "websiteUrl",
-              "stringValue": "={{ $('Limit').item.json.website || '' }}"
-            },
-            {
-              "name": "digitalGap",
-              "stringValue": "={{ $('Limit').item.json.website ? 'Possui site' : 'Sem site' }}"
-            },
-            {
-              "name": "rating",
-              "stringValue": "={{ $('Limit').item.json.rating }}"
-            },
-            {
-              "name": "reviewCount",
-              "stringValue": "={{ $('Limit').item.json.ratingCount }}"
-            },
-            {
-              "name": "pitch",
-              "stringValue": "={{ $json.choices[0].message.content }}"
-            }
+            { "name": "jobId", "stringValue": "={{ $('Edit Fields').first().json.jobId }}" },
+            { "name": "businessName", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.title || 'Empresa' }}" },
+            { "name": "phone", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.phoneNumber || '' }}" },
+            { "name": "address", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.address || '' }}" },
+            { "name": "websiteUrl", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.website || '' }}" },
+            { "name": "digitalGap", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.website ? 'Possui site' : 'Sem site' }}" },
+            { "name": "rating", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.rating ?? '' }}" },
+            { "name": "reviewCount", "stringValue": "={{ $('Limit').all()[$itemIndex]?.json?.ratingCount ?? '' }}" },
+            { "name": "pitch", "stringValue": "={{ $json.choices?.[0]?.message?.content || ('Olá! Vi a ' + ($('Limit').all()[$itemIndex]?.json?.title || 'sua empresa') + ' no Google Maps e gostaria de apresentar uma proposta rápida de ' + $('Edit Fields').first().json.oferta + '. Podemos conversar?') }}" }
           ]
         },
         "options": {}
@@ -242,36 +176,17 @@
       "name": "Dados da Empresa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.2,
-      "position": [
-        1180,
-        440
-      ]
+      "position": [1780, 180]
     },
     {
       "parameters": {
-        "jsCode": "const expected = $env.DELTA_WEBHOOK_SECRET;\nconst received = $input.first().json.headers?.['x-delta-webhook-secret'];\nif (!expected || received !== expected) { throw new Error('Unauthorized'); }\nreturn $input.all();"
-      },
-      "id": "6e3f0a12-9c24-4a0e-8d31-5a7c19b4e901",
-      "name": "Validar Segredo",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        300,
-        140
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "const items = $input.all().map((item) => item.json);\nconst jobId = items[0]?.jobId;\nreturn [{ json: { jobId, leads: items } }];"
+        "jsCode": "const jobId = $('Edit Fields').first().json.jobId;\nconst leads = $input.all().map((item) => item.json).filter((l) => l && l.phone);\nreturn [{ json: { jobId, leads } }];"
       },
       "id": "2d7a4f80-3b91-4f26-9c10-8b5e2a4d7c12",
       "name": "Agregar Leads",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        1400,
-        440
-      ]
+      "position": [1960, 180]
     },
     {
       "parameters": {
@@ -280,10 +195,7 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            {
-              "name": "X-Delta-Callback-Secret",
-              "value": "={{ $env.DELTA_CALLBACK_SECRET }}"
-            }
+            { "name": "X-Delta-Callback-Secret", "value": "={{ $env.DELTA_CALLBACK_SECRET }}" }
           ]
         },
         "sendBody": true,
@@ -295,151 +207,23 @@
       "name": "Callback Delta",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [
-        1620,
-        440
-      ]
+      "position": [2140, 180]
     }
   ],
-  "pinData": {
-    "Webhook": [
-      {
-        "json": {
-          "headers": {
-            "x-delta-webhook-secret": "CONFIGURE_DELTA_WEBHOOK_SECRET"
-          },
-          "body": {
-            "jobId": "job-teste",
-            "estado": "RJ",
-            "cidade": "Duque de Caxias",
-            "segmento": "Alimentação",
-            "nicho": "Hamburgueria"
-          }
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
-    "Webhook": {
-      "main": [
-        [
-          {
-            "node": "Validar Segredo",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Validar Segredo": {
-      "main": [
-        [
-          {
-            "node": "Edit Fields",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Edit Fields": {
-      "main": [
-        [
-          {
-            "node": "Server Maps",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Server Maps": {
-      "main": [
-        [
-          {
-            "node": "Split Out",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split Out": {
-      "main": [
-        [
-          {
-            "node": "Filter",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Filter": {
-      "main": [
-        [
-          {
-            "node": "Limit",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Limit": {
-      "main": [
-        [
-          {
-            "node": "IA GROQ API",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "IA GROQ API": {
-      "main": [
-        [
-          {
-            "node": "Dados da Empresa",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Dados da Empresa": {
-      "main": [
-        [
-          {
-            "node": "Agregar Leads",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Agregar Leads": {
-      "main": [
-        [
-          {
-            "node": "Callback Delta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    }
+    "Webhook": { "main": [[{ "node": "Validar Segredo", "type": "main", "index": 0 }]] },
+    "Validar Segredo": { "main": [[{ "node": "Edit Fields", "type": "main", "index": 0 }]] },
+    "Edit Fields": { "main": [[{ "node": "Montar Paginas", "type": "main", "index": 0 }]] },
+    "Montar Paginas": { "main": [[{ "node": "Server Maps", "type": "main", "index": 0 }]] },
+    "Server Maps": { "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]] },
+    "Split Out": { "main": [[{ "node": "Filter", "type": "main", "index": 0 }]] },
+    "Filter": { "main": [[{ "node": "Limit", "type": "main", "index": 0 }]] },
+    "Limit": { "main": [[{ "node": "IA GROQ API", "type": "main", "index": 0 }]] },
+    "IA GROQ API": { "main": [[{ "node": "Dados da Empresa", "type": "main", "index": 0 }]] },
+    "Dados da Empresa": { "main": [[{ "node": "Agregar Leads", "type": "main", "index": 0 }]] },
+    "Agregar Leads": { "main": [[{ "node": "Callback Delta", "type": "main", "index": 0 }]] }
   },
   "active": true,
-  "settings": {
-    "executionOrder": "v1"
-  },
-  "versionId": "3cdde386-d3d5-4c01-8012-0318ff5d23e8",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ee82420020d8a783cbadacb901294af9757ac7decd4c2ee1226c51161cd49997"
-  },
-  "id": "zGFBYQAIvenEFRZH",
-  "tags": []
+  "settings": { "executionOrder": "v1" }
 }
