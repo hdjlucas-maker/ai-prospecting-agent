@@ -109,19 +109,68 @@
     try {
       const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
       if (res.status === 401) {
-        location.href = '/acesso.html';
+        location.href = '/acesso';
         return null;
       }
       const data = await res.json();
+      const nav = document.getElementById('topNav');
+      const navLogin = document.getElementById('navLogin');
+      if (nav && data.user) {
+        if (navLogin) navLogin.remove();
+        if (data.isMaster) {
+          const masterLink = document.createElement('a');
+          masterLink.href = '/master';
+          masterLink.className = 'crm-btn';
+          masterLink.style.borderColor = '#10b981';
+          masterLink.textContent = 'Painel Master';
+          nav.appendChild(masterLink);
+        }
+        const logoutBtn = document.createElement('button');
+        logoutBtn.type = 'button';
+        logoutBtn.className = 'crm-btn';
+        logoutBtn.style.cursor = 'pointer';
+        logoutBtn.textContent = 'Sair';
+        logoutBtn.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+          location.href = '/acesso';
+        });
+        nav.appendChild(logoutBtn);
+      }
       if (!data.access || !data.access.active) {
         btn.disabled = true;
         form.style.display = 'none';
-        showMsg('Sua assinatura não está ativa. Libere o acesso para fazer buscas.', true);
+        statusBox.className = 'status err';
+        statusBox.textContent = '';
+        const p = document.createElement('p');
+        p.style.margin = '0 0 12px 0';
+        p.textContent = 'Sua assinatura não está ativa. Libere o acesso para fazer buscas.';
+        statusBox.appendChild(p);
+
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.flexDirection = 'column';
+        actions.style.gap = '8px';
+
         const link = document.createElement('a');
-        link.href = '/planos.html';
+        link.href = '/planos';
         link.className = 'btn-wa';
+        link.style.display = 'block';
+        link.style.textAlign = 'center';
+        link.style.padding = '10px 14px';
         link.textContent = 'Ver planos';
-        statusBox.appendChild(link);
+        actions.appendChild(link);
+
+        if (data.isMaster) {
+          const masterBtn = document.createElement('a');
+          masterBtn.href = '/master';
+          masterBtn.className = 'crm-btn';
+          masterBtn.style.display = 'block';
+          masterBtn.style.textAlign = 'center';
+          masterBtn.style.padding = '10px 14px';
+          masterBtn.textContent = 'Liberar acesso no Painel Master';
+          actions.appendChild(masterBtn);
+        }
+        statusBox.appendChild(actions);
         return null;
       }
       return data;

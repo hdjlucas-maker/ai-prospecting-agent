@@ -14,6 +14,7 @@ import {
 } from './http.js';
 import { consumeRateLimit } from './rate-limit.js';
 import { getAccess } from './billing.js';
+import { isMaster } from './master.js';
 
 export const SESSION_COOKIE = 'delta_session';
 export const OAUTH_COOKIE = 'delta_oauth_state';
@@ -234,6 +235,7 @@ export async function handleMe(request, env) {
   return json({
     user: { id: auth.user.id, email: auth.user.email, name: auth.user.name },
     tenant: auth.tenant,
+    isMaster: isMaster(env, auth),
     access: await getAccess(env, auth.tenant.id),
   });
 }
