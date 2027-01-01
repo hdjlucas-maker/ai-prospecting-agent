@@ -10,20 +10,21 @@
 </head>
 <body>
   <header>
-    <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
+    <a href="/" class="brand" style="text-decoration: none;">Delta B2B <span>• Orderly Prospecção</span></a>
     <nav id="planosNav" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
       <a href="/" class="crm-btn">← Busca</a>
       <a href="/crm" class="crm-btn">CRM &amp; Funil</a>
       <a id="planosLogin" href="/acesso" class="crm-btn">Entrar</a>
     </nav>
   </header>
-  <main style="max-width: 860px; margin-top: 48px; display: block;">
+  <main style="max-width: 880px; margin-top: 40px; display: block;">
     <h1 style="font-size: 26px; margin-bottom: 8px;">Planos Delta B2B</h1>
-    <p class="sub" style="margin-bottom: 28px;">Franquia total por ciclo, sem trava diária: busque empresas reais no Google Maps, gere abordagens personalizadas com IA, abra o WhatsApp em 1 clique e gerencie seu funil no CRM próprio.</p>
+    <p class="sub" style="margin-bottom: 18px;">Franquia total por ciclo, sem trava diária: busque empresas reais no Google Maps, gere abordagens personalizadas com IA, abra o WhatsApp em 1 clique e gerencie seu funil em Planilha e CRM próprio.</p>
+    <div id="statusBox" class="status" style="margin-bottom: 20px;"></div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
       <section class="card">
         <h2>Mensal</h2>
-        <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 298,97</p>
+        <p style="font-size: 30px; font-weight: 800; color: #34d399; margin: 14px 0;">R$ 298,97</p>
         <p class="sub" style="margin-bottom: 12px;">30 dias de acesso · PIX ou cartão</p>
         <ul style="font-size: 13px; color: #cbd5e1; line-height: 1.7; margin: 0 0 18px 18px;">
           <li><strong>600 leads no ciclo</strong> (use de 1 a 50 por busca)</li>
@@ -31,14 +32,14 @@
           <li>Mensagens com IA + WhatsApp + Planilha + CRM</li>
           <li>Upgrade para Anual com <strong>10% OFF</strong> se atingir o limite</li>
         </ul>
-        <button type="button" class="btn-wa" data-plan="monthly" style="border: none; cursor: pointer; width: 100%; justify-content: center; padding: 12px;">Assinar mensal</button>
+        <button type="button" class="btn-wa" data-plan="monthly" data-label="Assinar mensal ↗" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px;">Assinar mensal ↗</button>
       </section>
       <section class="card" style="border-color: #10b981;">
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <h2>Anual</h2>
           <span class="badge">Mais vantajoso</span>
         </div>
-        <p style="font-size: 30px; font-weight: 700; color: #34d399; margin: 14px 0;">R$ 497,99</p>
+        <p style="font-size: 30px; font-weight: 800; color: #34d399; margin: 14px 0;">R$ 497,99</p>
         <p class="sub" style="margin-bottom: 12px;">365 dias de acesso · até 12x de R$ 41,50 · PIX ou cartão</p>
         <ul style="font-size: 13px; color: #cbd5e1; line-height: 1.7; margin: 0 0 18px 18px;">
           <li><strong>24.000 leads no ciclo</strong> (equiv. 2.000/mês)</li>
@@ -46,7 +47,7 @@
           <li>Sem limite diário — prospecção livre durante o ano</li>
           <li>Mensagens com IA + WhatsApp + Planilha + CRM</li>
         </ul>
-        <button type="button" class="btn-wa" data-plan="annual" style="border: none; cursor: pointer; width: 100%; justify-content: center; padding: 12px;">Assinar anual</button>
+        <button type="button" class="btn-wa" data-plan="annual" data-label="Assinar anual ↗" style="width: 100%; justify-content: center; padding: 13px; font-size: 14px;">Assinar anual ↗</button>
       </section>
     </div>
     <section class="card" style="margin-top: 28px;">
@@ -54,35 +55,28 @@
       <div style="display: grid; gap: 14px; font-size: 13px; color: #cbd5e1; line-height: 1.6;">
         <div>
           <strong style="color: #f8fafc;">Qual a diferença entre o Plano Mensal e o Plano Anual?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">Ambos liberam todas as ferramentas da plataforma (busca no Maps, geração de abordagem com IA, link direto para WhatsApp, exportação de Planilha e CRM próprio). A diferença está na capacidade: o Plano Mensal entrega 600 leads em 30 dias, enquanto o Plano Anual entrega 24.000 leads em 365 dias — equivalente a 2.000 leads por mês.</p>
-        </div>
-        <div>
-          <strong style="color: #f8fafc;">Por que o Plano Anual é mais vantajoso?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">No Plano Anual você garante 40 vezes mais volume total de leads (24.000 contra 600), reduz o custo por lead para cerca de R$ 0,02 (25 vezes menor que no Mensal) e pode parcelar em até 12x no cartão, pagando menos por mês do que uma única mensalidade avulsa.</p>
-        </div>
-        <div>
-          <strong style="color: #f8fafc;">Existe limite de buscas por dia?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">Não. A franquia é contabilizada pelo ciclo total da sua licença (30 dias no Mensal ou 365 dias no Anual) e você escolhe no mediador quantos leads deseja puxar por vez.</p>
+          <p style="color: #94a3b8; margin-top: 4px;">Ambos liberam todas as ferramentas da plataforma. O Plano Mensal entrega 600 leads em 30 dias, enquanto o Plano Anual entrega 24.000 leads em 365 dias (2.000 leads/mês).</p>
         </div>
         <div>
           <strong style="color: #f8fafc;">O que acontece se eu atingir os 600 leads antes dos 30 dias no Plano Mensal?</strong>
-          <p style="color: #94a3b8; margin-top: 4px;">Caso atinja o limite total do Plano Mensal dentro do mesmo mês, o sistema libera automaticamente uma opção de upgrade imediato para o Plano Anual com 10% de desconto (de R$ 497,99 por R$ 448,19), desbloqueando na hora a franquia completa de 24.000 leads por 365 dias.</p>
+          <p style="color: #94a3b8; margin-top: 4px;">O painel libera automaticamente o upgrade imediato para o Plano Anual com 10% de desconto (de R$ 497,99 por R$ 448,19), desbloqueando na hora os 24.000 leads.</p>
         </div>
       </div>
     </section>
-    <div id="statusBox" class="status" style="margin-top: 20px;"></div>
     <p class="sub" style="margin-top: 24px;">Dúvidas? <a href="mailto:delta@orderly.tec.br">delta@orderly.tec.br</a></p>
   </main>
   <script>
     const statusBox = document.getElementById('statusBox');
+    const buttons = Array.from(document.querySelectorAll('[data-plan]'));
     function show(msg, err) {
       statusBox.className = err ? 'status err' : 'status ok';
       statusBox.textContent = msg;
     }
-    document.querySelectorAll('[data-plan]').forEach((btn) => {
+    buttons.forEach((btn) => {
       btn.addEventListener('click', async () => {
-        btn.disabled = true;
-        show('Preparando seu checkout...', false);
+        buttons.forEach((b) => { b.disabled = true; });
+        btn.textContent = 'Abrindo pagamento seguro...';
+        show('Gerando seu link seguro de pagamento (PIX ou Cartão)...', false);
         try {
           const res = await fetch('/api/billing/checkout', {
             method: 'POST',
@@ -90,36 +84,47 @@
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ plan: btn.dataset.plan }),
           });
-          if (res.status === 401) {
-            location.href = '/acesso';
-            return;
-          }
+          if (res.status === 401) { location.href = '/api/auth/google/start'; return; }
           const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'erro');
+          if (!res.ok || !data.checkoutUrl) throw new Error(data.error || 'erro');
           location.href = data.checkoutUrl;
         } catch (err) {
-          show('Não foi possível abrir o checkout. Tente novamente.', true);
-          btn.disabled = false;
+          show('Não foi possível abrir o checkout (' + err.message + '). Tente novamente.', true);
+          buttons.forEach((b) => { b.disabled = false; b.textContent = b.dataset.label; });
         }
       });
     });
-    fetch('/api/auth/me', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((me) => {
-        if (!me || !me.user) return;
-        const loginLink = document.getElementById('planosLogin');
-        if (loginLink) loginLink.remove();
-        const nav = document.getElementById('planosNav');
-        if (me.isMaster) {
-          const m = document.createElement('a');
-          m.href = '/master';
-          m.className = 'crm-btn';
-          m.style.borderColor = '#10b981';
-          m.textContent = 'Painel Master';
-          nav.appendChild(m);
+    const params = new URLSearchParams(location.search);
+    const orderNsu = params.get('order_nsu') || params.get('checkout');
+    const transactionNsu = params.get('transaction_nsu');
+    const slug = params.get('slug') || params.get('invoice_slug');
+    if (orderNsu && transactionNsu && slug) {
+      show('Confirmando seu pagamento e liberando seus leads...', false);
+      fetch('/api/billing/verify', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ orderNsu, transactionNsu, slug }),
+      }).then((r) => r.json()).then((d) => {
+        if (d.activated || d.alreadyActivated) {
+          show('Pagamento confirmado! Redirecionando para o painel de buscas...', false);
+          setTimeout(() => { location.href = '/'; }, 1200);
         }
-      })
-      .catch(() => {});
+      }).catch(() => {});
+    }
+    fetch('/api/auth/me', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((me) => {
+      if (!me || !me.user) return;
+      const l = document.getElementById('planosLogin');
+      if (l) l.remove();
+      if (me.isMaster) {
+        const m = document.createElement('a');
+        m.href = '/master';
+        m.className = 'crm-btn';
+        m.style.borderColor = '#10b981';
+        m.textContent = 'Painel Master';
+        document.getElementById('planosNav').appendChild(m);
+      }
+    }).catch(() => {});
   </script>
 </body>
 </html>
