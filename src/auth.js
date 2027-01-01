@@ -222,12 +222,10 @@ export async function handleGoogleCallback(request, env) {
     VALUES (?, ?, ?, ?, ?, ?)
   `).bind(randomId(), account.user.id, tokenHash, account.tenant.id, expiresAt, isoNow()).run();
 
-  return redirect(`${config.baseUrl}/`, {
-    'Set-Cookie': [
-      setCookie(SESSION_COOKIE, sessionToken, { maxAge: SESSION_DAYS * 86400 }),
-      setCookie(OAUTH_COOKIE, '', { maxAge: 0 }),
-    ].join(', '),
-  });
+  return redirect(`${config.baseUrl}/`, [
+    ['Set-Cookie', setCookie(SESSION_COOKIE, sessionToken, { maxAge: SESSION_DAYS * 86400 })],
+    ['Set-Cookie', setCookie(OAUTH_COOKIE, '', { maxAge: 0 })],
+  ]);
 }
 
 export async function handleMe(request, env) {

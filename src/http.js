@@ -12,7 +12,13 @@ export function json(body, status = 200, extraHeaders = {}) {
 }
 
 export function redirect(location, extraHeaders = {}) {
-  return new Response(null, { status: 302, headers: { ...NO_STORE_HEADERS, Location: location, ...extraHeaders } });
+  const headers = new Headers({ ...NO_STORE_HEADERS, Location: location });
+  if (extraHeaders instanceof Headers || Array.isArray(extraHeaders)) {
+    for (const [k, v] of extraHeaders) headers.append(k, v);
+  } else {
+    for (const [k, v] of Object.entries(extraHeaders)) headers.append(k, v);
+  }
+  return new Response(null, { status: 302, headers });
 }
 
 export function randomId() {
