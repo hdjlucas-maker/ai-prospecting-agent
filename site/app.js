@@ -160,7 +160,11 @@
       'Total Avaliações', 'Cidade', 'UF', 'Segmento', 'Nicho', 'Endereço',
       'Site / Link', 'Etapa CRM', 'Mensagem de Abordagem',
     ];
-    const esc = (v) => { const s = String(v ?? ''); const safe = /^\s*[=+\-@]/.test(s) ? "'" + s : s; return '"' + safe.replace(/"/g, '""') + '"'; };
+    const esc = (v) => {
+      const s = String(v ?? '');
+      const safe = /^\s*[=+\-@]/.test(s) ? "'" + s : s;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
     const rows = leads.map((l) => [
       l.business_name,
       l.score ?? '',
@@ -356,7 +360,7 @@
   async function pollJob(jobId, attemptsLeft) {
     try {
       const res = await fetch('/api/prospect/' + encodeURIComponent(jobId), { credentials: 'same-origin' });
-      if (res.status === 401) { location.href = '/acesso.html'; return; }
+      if (res.status === 401) { location.href = '/acesso'; return; }
       const status = await res.json();
       if (!res.ok) throw new Error(status.error || 'erro');
       renderStatus(status);
@@ -508,7 +512,7 @@
         }),
       });
       const data = await res.json();
-      if (res.status === 401) { location.href = '/acesso.html'; return; }
+      if (res.status === 401) { location.href = '/acesso'; return; }
       if (res.status === 403) { location.href = '/planos'; return; }
       if (res.status === 429 && data.error === 'cycle_quota_exceeded') {
         if (data.quota) updateQuotaDisplay(data.quota);

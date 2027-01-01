@@ -56,7 +56,7 @@
       body: JSON.stringify(patch),
     });
     const data = await res.json();
-    if (res.status === 401) { location.href = '/acesso.html'; return; }
+    if (res.status === 401) { location.href = '/acesso'; return; }
     if (!res.ok) throw new Error(data.error || 'erro');
     const idx = allLeads.findIndex((l) => l.id === leadId);
     if (idx >= 0 && data.lead) allLeads[idx] = data.lead;
@@ -463,6 +463,7 @@
         a.textContent = 'WhatsApp ↗';
         tdAct.appendChild(a);
       }
+      tdAct.appendChild(tdAct.lastChild);
       tr.appendChild(tdAct);
 
       table.appendChild(tr);
@@ -481,7 +482,7 @@
 
   async function loadLeads() {
     const res = await fetch('/api/leads?sort=score', { credentials: 'same-origin' });
-    if (res.status === 401) { location.href = '/acesso.html'; return; }
+    if (res.status === 401) { location.href = '/acesso'; return; }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'erro');
     allLeads = data.leads || [];
@@ -520,13 +521,13 @@
 
   document.getElementById('btnLogout').addEventListener('click', async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-    location.href = '/acesso.html';
+    location.href = '/acesso';
   });
 
   (async () => {
     try {
       const me = await fetch('/api/auth/me', { credentials: 'same-origin' });
-      if (me.status === 401) { location.href = '/acesso.html'; return; }
+      if (me.status === 401) { location.href = '/acesso'; return; }
       const data = await me.json();
       if (data.access && !data.access.active && !data.isMaster) {
         showMsg('Sua assinatura não está ativa. Seus leads continuam visíveis, mas novas buscas estão bloqueadas.', true);

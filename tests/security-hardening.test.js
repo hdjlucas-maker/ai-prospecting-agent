@@ -9,9 +9,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 
 test('protege planilha CSV contra injeção de fórmulas maliciosas no Excel (OWASP)', () => {
-  assert.equal(sanitizeCsvCell('=CMD|\x27 /C calc\x27!A0'), "\x27=CMD|\x27 /C calc\x27!A0");
-  assert.equal(sanitizeCsvCell('+55 11 91610-6330'), "\x27+55 11 91610-6330");
-  assert.equal(sanitizeCsvCell('@SUM(1+1)'), "\x27@SUM(1+1)");
+  assert.equal(sanitizeCsvCell('=CMD| calc!A0'), "'=CMD| calc!A0");
+  assert.equal(sanitizeCsvCell('+55 11 91610-6330'), "'+55 11 91610-6330");
+  assert.equal(sanitizeCsvCell('@SUM(1+1)'), "'@SUM(1+1)");
   assert.equal(sanitizeCsvCell('Essenza Estética Avançada'), 'Essenza Estética Avançada');
 });
 
@@ -25,4 +25,16 @@ test('headers de segurança HTTP (CSP, X-Frame-Options, nosniff) e .gitignore es
   const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
   assert.match(gitignore, /\.dev\.vars/);
   assert.match(gitignore, /FLUXO-\*\.json/);
+});
+
+test('pagina de chegada /acesso apresenta landing page completa com login Google ativo', () => {
+  const acesso = fs.readFileSync(path.join(ROOT, 'site', 'acesso.html'), 'utf8');
+  assert.match(acesso, /\/api\/auth\/google\/start/);
+  assert.match(acesso, /Continuar com Google ↗/);
+  assert.match(acesso, /id="como-funciona"/);
+  assert.match(acesso, /id="recursos"/);
+  assert.match(acesso, /id="segmentos"/);
+  assert.match(acesso, /id="planos"/);
+  assert.match(acesso, /R\$ 298,97/);
+  assert.match(acesso, /R\$ 497,99/);
 });

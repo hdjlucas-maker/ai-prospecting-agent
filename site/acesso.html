@@ -3,24 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Acesso • Delta B2B</title>
+  <title>Delta B2B • Prospecção de Clientes no Google Maps com IA &amp; CRM</title>
+  <meta name="description" content="Encontre clientes reais no Google Maps em qualquer segmento, diagnostique presença digital, gere abordagens personalizadas com IA e gerencie suas vendas em Planilha e CRM Kanban." />
   <link rel="icon" href="favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
   <header>
-    <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
-    
+    <a href="/acesso" class="brand">Delta B2B <span>• Máquina de Prospecção &amp; CRM</span></a>
+    <nav style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <a href="#como-funciona" class="crm-btn">Como funciona</a>
+      <a href="#recursos" class="crm-btn">Recursos</a>
+      <a href="#segmentos" class="crm-btn">Segmentos</a>
+      <a href="#planos" class="crm-btn">Planos</a>
+      <a href="#faq" class="crm-btn">FAQ</a>
+      <a href="/api/auth/google/start" class="btn-wa" style="padding: 8px 14px;">Continuar com Google ↗</a>
+    </nav>
   </header>
-  <main style="max-width: 460px; margin-top: 80px; display: block;">
-    <section class="card">
-      <h1>Entrar no Delta B2B</h1>
-      <p class="sub">Acesso exclusivo com sua conta Google. Suas buscas e leads ficam privados na sua conta.</p>
-      <a href="/api/auth/google/start" class="btn-wa" style="display: block; text-align: center; padding: 12px; font-size: 14px;">Continuar com Google ↗</a>
-      <p class="sub" style="margin: 18px 0 0;">Dúvidas? Escreva para <a href="mailto:delta@orderly.tec.br">delta@orderly.tec.br</a></p>
+
+  <main class="landing-main">
+    <div id="alreadyLoggedBanner" class="status ok" style="margin-bottom: 22px; display: none;"></div>
+
+    <!-- HERO + LOGIN LADO A LADO -->
+    <section class="landing-hero">
+      <div>
+        <div class="hero-kicker">🚀 Prospecção Comercial Inteligente • Maps + IA + Planilha + CRM</div>
+        <h1 class="hero-title">Encontre clientes prontos para comprar no Google Maps e <em>feche contratos no WhatsApp</em>.</h1>
+        <p class="hero-lead">
+          Pare de perder horas garimpando telefones e montando planilhas na mão. O <strong>Delta B2B</strong> localiza empresas reais em qualquer cidade do Brasil, identifica quem não tem site ou presença digital profissional, cria a mensagem ideal com IA e entrega tudo organizado em <strong>Planilha (.CSV)</strong> e <strong>CRM Kanban</strong>.
+        </p>
+        <ul class="hero-checks">
+          <li><span>✅</span> <span><strong>Serve para todos os segmentos:</strong> adapte a oferta comercial ao que você vende</span></li>
+          <li><span>✅</span> <span><strong>Score de Oportunidade (0 a 100 🔥):</strong> aborde primeiro quem tem maior chance de fechar</span></li>
+          <li><span>✅</span> <span><strong>Mediador flexível:</strong> extraia de 1 a 50 leads por busca, sem trava diária</span></li>
+          <li><span>✅</span> <span><strong>1 Clique para o WhatsApp:</strong> mensagem personalizada pronta para iniciar a proposta</span></li>
+        </ul>
+      </div>
+
+      <section class="card login-portal">
+        <span class="badge" style="display: inline-block; margin-bottom: 12px;">Acesso imediato à plataforma</span>
+        <h2 style="font-size: 22px; margin-bottom: 8px;">Entrar no Delta B2B</h2>
+        <p class="sub" style="margin-bottom: 20px;">
+          Entre ou crie sua conta em 1 clique usando sua conta Google. Suas buscas, planilhas, notas e funil de vendas ficam <strong>100% privados</strong> no seu ambiente.
+        </p>
+
+        <a href="/api/auth/google/start" class="btn-wa btn-google-cta">Continuar com Google ↗</a>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12px; color: #94a3b8; flex-wrap: wrap; gap: 8px;">
+          <a href="#planos">Ver planos e preços ↓</a>
+          <span>Suporte: <a href="mailto:delta@orderly.tec.br">delta@orderly.tec.br</a></span>
+        </div>
+
+        <div class="trust-pills">
+          <span>🔒 Login Google Seguro</span>
+          <span>•</span>
+          <span>📊 CRM &amp; Planilha Inclusos</span>
+          <span>•</span>
+          <span>⚡ Sem Instalação</span>
+        </div>
+      </section>
     </section>
+
+    <!-- DEMONSTRAÇÃO VISUAL DO QUE A FERRAMENTA ENTREGA -->
+    <section class="card" style="padding: 24px; border-color: #24385c;">
+      <div class="panel-head" style="margin-bottom: 14px;">
+        <div>
+          <h2 style="font-size: 17px;">Veja na prática o que você recebe em cada busca</h2>
+          <p class="sub" style="margin: 2px 0 0;">Dados reais extraídos na hora, diagnosticados e prontos para abordar no WhatsApp ou baixar no Excel.</p>
+        </div>
+        <span class="badge">Exemplo real de resultado</span>
+      </div>
+
+      <article class="lead" style="margin-bottom: 0;">
+        <div class="lead-top">
+          <h3>#1 Clínica Essenza Estética Avançada</h3>
+          <span class="score-pill score-hot">🔥 Score 100</span>
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-gap">🚨 Sem site</span>
+          <span class="tag">⭐ 5.0 (452 avaliações)</span>
+          <span class="tag">📍 Localização no Maps</span>
+          <span class="tag tag-ok">✓ Salvo no CRM &amp; Planilha</span>
+        </div>
+        <div class="lead-meta">+55 11 91610-6330 • Jardim Santa Francisca, Guarulhos/SP • Saúde, Clínicas &amp; Estética</div>
+        <div class="lead-msg" style="margin-bottom: 0;">Oi, tudo bem? Vi no Google que a Essenza Estética tem nota 5 com mais de 450 avaliações, mas ainda não conta com um site próprio para captar agendamentos diretos. Trabalho exatamente ajudando clínicas de destaque a transformar buscas do Google em novos clientes todos os dias. Posso te enviar uma ideia rápida por aqui?</div>
+      </article>
+    </section>
+
+    <!-- COMO FUNCIONA EM 3 PASSOS -->
+    <section id="como-funciona" class="section-block">
+      <div class="section-head">
+        <h2>Da busca ao contrato fechado em 3 passos</h2>
+        <p>Um fluxo direto, sem configurações complicadas, pensado para acelerar suas prospecções todos os dias.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="card">
+          <div class="step-num">1</div>
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Defina o Alvo e Sua Oferta</h3>
+          <p class="sub" style="margin-bottom: 0;">
+            Escolha qualquer um dos 27 estados, digite a cidade ou bairro, selecione o segmento/nicho, informe o que você vende e ajuste no mediador quantos leads deseja extrair (de 1 a 50 por vez).
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-num">2</div>
+          <h3 style="font-size: 17px; margin-bottom: 8px;">Diagnóstico Digital + IA</h3>
+          <p class="sub" style="margin-bottom: 0;">
+            A ferramenta varre o Google Maps, verifica se a empresa está sem site, só com Instagram ou link básico, calcula o <strong>Score de Oportunidade</strong> e cria uma mensagem consultiva personalizada para cada lead.
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="step-num">3</div>
+          <h3 style="font-size: 17px; margin-bottom: 8px;">WhatsApp, Planilha e CRM</h3>
+          <p class="sub" style="margin-bottom: 0;">
+            Envie a proposta em 1 clique no WhatsApp, exporte tudo em <strong>Planilha (.CSV / Excel)</strong> ou arraste cada cliente pelas 6 etapas do seu <strong>CRM Kanban</strong> com notas, valor em R$ e data de follow-up.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- RECURSOS COMPLETOS -->
+    <section id="recursos" class="section-block">
+      <div class="section-head">
+        <h2>Tudo o que você precisa em um único lugar</h2>
+        <p>Substitua extratores quebrados, planilhas bagunçadas e textos copiados iguais para todo mundo.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="card feature-card">
+          <h3>🎯 Extração Nacional no Maps</h3>
+          <p>Busque por cidade ou bairro específico em todas as 27 UFs do Brasil, trazendo apenas empresas reais com telefone válido para contato imediato.</p>
+        </article>
+
+        <article class="card feature-card">
+          <h3>🔥 Score de Oportunidade (0–100)</h3>
+          <p>Algoritmo que cruza nota do Google, volume de avaliações e falhas digitais para colocar no topo da lista os clientes mais quentes.</p>
+        </article>
+
+        <article class="card feature-card">
+          <h3>🤖 Abordagens com IA Sob Medida</h3>
+          <p>Cadastre sua oferta comercial (sites, tráfego, contabilidade, energia solar, sistemas, atacado...) e receba textos naturais prontos para converter.</p>
+        </article>
+
+        <article class="card feature-card">
+          <h3>🎚️ Mediador de Volume sem Trava Diária</h3>
+          <p>Use sua franquia como preferir: puxe 5, 10, 20, 30 ou 50 leads de uma só vez e concentre campanhas inteiras no dia que quiser.</p>
+        </article>
+
+        <article class="card feature-card">
+          <h3>📥 Planilha Pronta para Excel (.CSV)</h3>
+          <p>Exporte seus resultados ou seu funil filtrado em 1 clique, com acentuação perfeita, diagnóstico digital, notas e mensagem gerada.</p>
+        </article>
+
+        <article class="card feature-card">
+          <h3>📋 CRM Kanban &amp; Follow-up</h3>
+          <p>Arraste cards entre <em>Novo, Contatado, Em conversa, Qualificado, Fechado e Desqualificado</em>, acompanhe o valor em pipeline (R$) e agende retornos.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEGMENTOS ATENDIDOS -->
+    <section id="segmentos" class="section-block">
+      <div class="section-head">
+        <h2>Funciona para todos os segmentos B2B</h2>
+        <p>Ideal para quem vende serviços, softwares, consultorias, equipamentos ou produtos para empresas locais em qualquer mercado.</p>
+      </div>
+
+      <div class="segments-cloud">
+        <span class="seg-badge">💻 Agências, Web Design &amp; Tráfego Pago</span>
+        <span class="seg-badge">🤖 Automação, IA &amp; Sistemas SaaS</span>
+        <span class="seg-badge">☀️ Energia Solar &amp; Engenharia</span>
+        <span class="seg-badge">📊 Contabilidade, Jurídico &amp; Seguros</span>
+        <span class="seg-badge">🏥 Saúde, Clínicas, Odonto &amp; Estética</span>
+        <span class="seg-badge">🍔 Restaurantes, Padarias &amp; Delivery</span>
+        <span class="seg-badge">🏗️ Imobiliárias, Arquitetura &amp; Obras</span>
+        <span class="seg-badge">🐾 Pet Shops, Academias &amp; Educação</span>
+        <span class="seg-badge">🚚 Distribuidoras, Gráficas &amp; Atacado B2B</span>
+      </div>
+    </section>
+
+    <!-- PLANOS E PREÇOS -->
+    <section id="planos" class="section-block">
+      <div class="section-head">
+        <h2>Planos simples, sem limite diário</h2>
+        <p>Um único contrato fechado já paga meses ou anos inteiros da ferramenta. Escolha sua capacidade total de prospecção:</p>
+      </div>
+
+      <div class="pricing-grid">
+        <section class="card">
+          <h3 style="font-size: 20px;">Plano Mensal</h3>
+          <p style="font-size: 32px; font-weight: 800; color: #34d399; margin: 12px 0;">R$ 298,97</p>
+          <p class="sub" style="margin-bottom: 14px;">30 dias de acesso · PIX ou cartão</p>
+          <ul style="font-size: 13.5px; color: #cbd5e1; line-height: 1.8; margin: 0 0 20px 18px;">
+            <li><strong>600 leads no ciclo</strong> (mediador de 1 a 50 por busca)</li>
+            <li>Sem limite diário — use quando quiser no mês</li>
+            <li>Busca Maps + Score + IA + WhatsApp + Planilha + CRM</li>
+            <li>Upgrade imediato para Anual com <strong>10% OFF</strong> se atingir o limite</li>
+          </ul>
+          <a href="/api/auth/google/start" class="btn-copy" style="display: block; text-align: center; padding: 12px;">Entrar com Google para assinar ↗</a>
+        </section>
+
+        <section class="card" style="border-color: #10b981;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 20px;">Plano Anual</h3>
+            <span class="badge">Mais vantajoso • R$ 0,02/lead</span>
+          </div>
+          <p style="font-size: 32px; font-weight: 800; color: #34d399; margin: 12px 0;">R$ 497,99</p>
+          <p class="sub" style="margin-bottom: 14px;">365 dias de acesso · até 12x de R$ 41,50 · PIX ou cartão</p>
+          <ul style="font-size: 13.5px; color: #cbd5e1; line-height: 1.8; margin: 0 0 20px 18px;">
+            <li><strong>24.000 leads no ciclo</strong> (equivale a 2.000 leads/mês)</li>
+            <li><strong>40x mais leads</strong> e custo por lead <strong>25x menor</strong></li>
+            <li>Sem limite diário — prospecção livre o ano inteiro</li>
+            <li>Busca Maps + Score + IA + WhatsApp + Planilha + CRM</li>
+          </ul>
+          <a href="/api/auth/google/start" class="btn-wa" style="display: flex; justify-content: center; width: 100%; padding: 13px;">Continuar com Google e começar ↗</a>
+        </section>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section-block">
+      <div class="section-head">
+        <h2>Perguntas Frequentes</h2>
+        <p>Tire suas dúvidas antes de acessar sua conta.</p>
+      </div>
+
+      <div class="faq-grid">
+        <div class="faq-card">
+          <strong>Meus leads e anotações ficam visíveis para outros usuários?</strong>
+          <p>Não. Cada conta Google possui um ambiente isolado e criptografado. Todas as suas buscas, notas, valores de proposta e etapas do CRM são 100% privados.</p>
+        </div>
+        <div class="faq-card">
+          <strong>Preciso instalar extensão no navegador ou colocar chave de API própria?</strong>
+          <p>Não precisa instalar nada nem configurar APIs externas. Basta entrar com sua conta Google, escolher seu plano e começar a buscar direto pelo navegador no computador ou celular.</p>
+        </div>
+        <div class="faq-card">
+          <strong>Existe trava de buscas por dia?</strong>
+          <p>Não existe trava diária. Sua franquia (600 leads no Mensal ou 24.000 leads no Anual) vale pelo ciclo completo e você controla no mediador quantos leads quer extrair em cada busca.</p>
+        </div>
+        <div class="faq-card">
+          <strong>E se eu usar os 600 leads do Plano Mensal antes de fechar 30 dias?</strong>
+          <p>O próprio painel libera na hora uma oferta automática de upgrade para o Plano Anual com 10% de desconto (de R$ 497,99 por R$ 448,19), destravando imediatamente 24.000 leads por 365 dias.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMADA FINAL -->
+    <section class="card section-block" style="text-align: center; padding: 36px 24px; border-color: rgba(16, 185, 129, 0.45);">
+      <h2 style="font-size: 24px; margin-bottom: 8px;">Pronto para acelerar seu fechamento de clientes?</h2>
+      <p class="sub" style="max-width: 580px; margin: 0 auto 20px;">
+        Acesse agora com sua conta Google, configure sua oferta comercial em segundos e gere sua primeira lista qualificada com propostas prontas.
+      </p>
+      <a href="/api/auth/google/start" class="btn-wa" style="padding: 13px 26px; font-size: 15px;">Continuar com Google ↗</a>
+    </section>
+
+    <footer class="landing-footer">
+      <div><strong>Delta B2B</strong> • Orderly Prospecção Comercial</div>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="/como-usar.html">Como usar</a>
+        <a href="/planos">Planos</a>
+        <a href="/faq.html">Central de Dúvidas</a>
+        <a href="mailto:delta@orderly.tec.br">delta@orderly.tec.br</a>
+      </div>
+    </footer>
   </main>
+
+  <script>
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        if (!me || !me.user) return;
+        const banner = document.getElementById('alreadyLoggedBanner');
+        banner.style.display = 'flex';
+        banner.style.justifyContent = 'space-between';
+        banner.style.alignItems = 'center';
+        banner.style.gap = '12px';
+        banner.style.flexWrap = 'wrap';
+        const span = document.createElement('span');
+        span.textContent = 'Você já está conectado como ' + (me.user.email || me.user.name) + '.';
+        const go = document.createElement('a');
+        go.href = '/';
+        go.className = 'btn-wa';
+        go.textContent = 'Ir para o Painel de Buscas →';
+        banner.appendChild(span);
+        banner.appendChild(go);
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
