@@ -1,13 +1,5 @@
-const CACHE_NAME = 'delta-b2b-v5';
+const CACHE_NAME = 'delta-b2b-v6';
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/planos.html',
-  '/acesso.html',
-  '/crm.html',
-  '/faq.html',
-  '/como-usar.html',
-  '/videos.html',
   '/manifest.webmanifest',
   '/icon-192.png',
   '/icon-512.png',
@@ -37,8 +29,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('/api/')) {
-    event.respondWith(fetch(event.request));
+  if (event.request.url.includes('/api/') || event.request.mode === 'navigate') {
     return;
   }
   event.respondWith(

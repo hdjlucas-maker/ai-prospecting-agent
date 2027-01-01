@@ -38,3 +38,15 @@ test('pagina de chegada /acesso apresenta landing page completa com login Google
   assert.match(acesso, /R\$ 298,97/);
   assert.match(acesso, /R\$ 497,99/);
 });
+
+test('pagina de chegada /acesso apresenta landing page completa com login Google ativo', () => {
+  const acesso = fs.readFileSync(path.join(ROOT, 'site', 'acesso.html'), 'utf8');
+  assert.match(acesso, /\/api\/auth\/google\/start/);
+  assert.match(acesso, /Continuar com Google ↗/);
+  assert.match(acesso, /id="como-funciona"/);
+  assert.match(acesso, /id="recursos"/);
+  assert.match(acesso, /id="segmentos"/);
+  assert.match(acesso, /id="planos"/);
+  assert.match(acesso, /R\$ 298,97/);
+  assert.match(acesso, /R\$ 497,99/);
+});
