@@ -24,6 +24,9 @@ export function createD1Adapter(db) {
         async run() {
           return db.prepare(sql).run(...params);
         },
+        _exec() {
+          return db.prepare(sql).all(...params);
+        },
       };
       return stmt;
     },
@@ -32,8 +35,10 @@ export function createD1Adapter(db) {
       db.exec('BEGIN');
       try {
         for (const s of statements) {
-          const prepared = db.prepare(s.query);
-          results.push({ results: prepared.all(...(s.params ?? [])) });
+          if (typeof s?._exec !== 'function') {
+            throw new Error('D1_ERROR: Malformed input: batch expects prepared statements');
+          }
+          results.push({ results: s._exec() });
         }
         db.exec('COMMIT');
       } catch (err) {

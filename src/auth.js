@@ -148,18 +148,12 @@ async function upsertAccount(env, profile) {
   const now = isoNow();
 
   await env.DB.batch([
-    {
-      query: 'INSERT INTO users (id, email, name, google_sub, email_verified_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      params: [userId, profile.email.toLowerCase(), name, profile.sub, now, now, now],
-    },
-    {
-      query: 'INSERT INTO tenants (id, name, slug, owner_user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
-      params: [tenantId, name, slug, userId, now, now],
-    },
-    {
-      query: "INSERT INTO tenant_users (tenant_id, user_id, role, created_at) VALUES (?, ?, 'owner', ?)",
-      params: [tenantId, userId, now],
-    },
+    env.DB.prepare('INSERT INTO users (id, email, name, google_sub, email_verified_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .bind(userId, profile.email.toLowerCase(), name, profile.sub, now, now, now),
+    env.DB.prepare('INSERT INTO tenants (id, name, slug, owner_user_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(tenantId, name, slug, userId, now, now),
+    env.DB.prepare("INSERT INTO tenant_users (tenant_id, user_id, role, created_at) VALUES (?, ?, 'owner', ?)")
+      .bind(tenantId, userId, now),
   ]);
 
   return {
