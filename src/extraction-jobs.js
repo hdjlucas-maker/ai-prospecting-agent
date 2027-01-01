@@ -40,7 +40,7 @@ export async function createOrReuseJob(env, tenantId, userId, input, idempotency
       idempotencyKey, isoNow(),
     ).run();
   } catch (err) {
-    if (String(err.message).includes('daily extraction limit exceeded')) return { quotaExceeded: true };
+    if (String(err.message).includes('cycle extraction limit exceeded') || String(err.message).includes('daily extraction limit exceeded')) return { quotaExceeded: true };
     if (String(err.message).includes('UNIQUE constraint failed')) {
       const raced = await env.DB.prepare(`
         SELECT * FROM extraction_jobs WHERE tenant_id = ? AND idempotency_key = ?
@@ -104,10 +104,28 @@ export async function getJobStatus(env, tenantId, jobId) {
     FROM leads WHERE tenant_id = ? AND extraction_job_id = ? ORDER BY created_at ASC
   `).bind(tenantId, jobId).all();
 
-  const today = new Date().toISOString().slice(0, 10);
-  const usage = await env.DB.prepare(`
-    SELECT jobs_count, leads_count FROM daily_usage WHERE tenant_id = ? AND usage_date = ?
-  `).bind(tenantId, today).first();
+  const sub = await env.DB.prepare(`
+    SELECT plan_code, status, current_period_start, current_period_end, courtesy_until
+    FROM subscriptions WHERE tenant_id = ?
+  `).bind(tenantId).first();
+  const now = isoNow();
+  const isAnnual = sub?.status === 'active' && sub.current_period_end > now && sub.plan_code === 'annual';
+  const isMonthly = sub?.status === 'active' && sub.current_period_end > now && sub.plan_code !== 'annual';
+  const cycleStart = isAnnual || isMonthly
+    ? (sub.current_period_start || new Date(Date.parse(sub.current_period_end) - (isAnnual ? 365 : 30) * 86400000).toISOString())
+    : (sub?.courtesy_until > now ? new Date(Date.parse(sub.courtesy_until) - 7 * 86400000).toISOString() : now);
+
+  const cycleJobs = await env.DB.prepare(`
+    SELECT COUNT(*) AS cnt FROM extraction_jobs
+    WHERE tenant_id = ? AND state != 'failed' AND created_at >= ?
+  `).bind(tenantId, cycleStart).first();
+  const cycleLeads = await env.DB.prepare(`
+    SELECT COUNT(*) AS cnt FROM leads
+    WHERE tenant_id = ? AND created_at >= ?
+  `).bind(tenantId, cycleStart).first();
+
+  const jobsLimit = isAnnual ? 2400 : (isMonthly ? 60 : 15);
+  const leadsLimit = isAnnual ? 24000 : (isMonthly ? 600 : 150);
 
   return {
     job: {
@@ -124,10 +142,11 @@ export async function getJobStatus(env, tenantId, jobId) {
     },
     leads: leads.results,
     quota: {
-      jobsUsed: usage?.jobs_count ?? 0,
-      leadsUsed: usage?.leads_count ?? 0,
-      jobsLimit: 1,
-      leadsLimit: 10,
+      plan: isAnnual ? 'annual' : (isMonthly ? 'monthly' : 'courtesy'),
+      jobsUsed: cycleJobs?.cnt ?? 0,
+      leadsUsed: cycleLeads?.cnt ?? 0,
+      jobsLimit,
+      leadsLimit,
     },
   };
 }

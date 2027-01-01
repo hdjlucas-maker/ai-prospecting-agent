@@ -71,17 +71,17 @@ test('busca ativa cria job, envia ao n8n com segredo e respeita cota e idempotê
   assert.equal(status.job.state, 'processing');
   assert.equal(status.quota.jobsUsed, 1);
 
-  const secondDay = await prospect(session, SEARCH, 'chave-02', env);
-  assert.equal(secondDay.status, 429);
+  const secondSearch = await prospect(session, SEARCH, 'chave-02', env);
+  assert.equal(secondSearch.status, 202, 'plano mensal permite múltiplas buscas no mesmo dia dentro do ciclo de 60 buscas');
 
   const retry = await prospect(session, SEARCH, 'chave-01', env);
   assert.equal(retry.status, 202);
   const retried = await retry.json();
   assert.equal(retried.jobId, created.jobId);
-  assert.equal(calls.length, 1, 'job já em processamento não deve ser reenviado');
+  assert.equal(calls.length, 2, 'job já em processamento não deve ser reenviado');
 
   const jobs = await d1.prepare('SELECT COUNT(*) AS total FROM extraction_jobs').first();
-  assert.equal(jobs.total, 1);
+  assert.equal(jobs.total, 2);
 });
 
 test('falha no envio ao n8n permite retry com a mesma chave sem consumir cota extra', async (t) => {
@@ -110,11 +110,11 @@ test('falha no envio ao n8n permite retry com a mesma chave sem consumir cota ex
     headers: { cookie: `delta_session=${session}` },
   }), env)).json();
   assert.equal(status.job.state, 'failed');
+  assert.equal(status.quota.jobsUsed, 0);
 
   const retry = await prospect(session, SEARCH, 'chave-falha', env);
   assert.equal(retry.status, 202);
   assert.equal(attempts, 2);
-  assert.equal(status.quota.jobsUsed, 1);
   const jobs = await d1.prepare('SELECT COUNT(*) AS total FROM extraction_jobs').first();
   assert.equal(jobs.total, 1);
 });

@@ -23,11 +23,18 @@ export const PLANS = {
     amountCents: 49799,
     days: 365,
     maxInstallments: 12,
-    description: 'Delta B2B — Plano Anual (365 dias)',
+    description: 'Delta B2B — Plano Anual (365 dias · 24.000 leads)',
+  },
+  upgrade_annual: {
+    code: 'annual',
+    amountCents: 44819,
+    days: 365,
+    maxInstallments: 12,
+    description: 'Delta B2B — Upgrade Plano Anual 10% OFF (365 dias · 24.000 leads)',
   },
 };
 
-const checkoutSchema = z.object({ plan: z.enum(['monthly', 'annual']) });
+const checkoutSchema = z.object({ plan: z.enum(['monthly', 'annual', 'upgrade_annual']) });
 const webhookSchema = z.object({
   order_nsu: z.string().min(1).max(128),
   transaction_nsu: z.string().min(1).max(128),
@@ -78,6 +85,13 @@ export async function handleCheckout(request, env, auth) {
 
   const input = await readJsonBody(request, checkoutSchema);
   if (!input) return json({ error: 'invalid_plan' }, 400);
+
+  if (input.plan === 'upgrade_annual') {
+    const access = await getAccess(env, auth.tenant.id);
+    if (!access.active || access.plan !== 'monthly') {
+      return json({ error: 'upgrade_not_eligible' }, 403);
+    }
+  }
 
   const plan = PLANS[input.plan];
   const baseUrl = (env.APP_BASE_URL || new URL(request.url).origin).replace(/\/$/, '');

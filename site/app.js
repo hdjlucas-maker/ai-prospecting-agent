@@ -88,7 +88,7 @@
       const status = await res.json();
       if (!res.ok) throw new Error(status.error || 'erro');
       renderStatus(status);
-      showMsg('Cota do dia: ' + status.quota.jobsUsed + '/1 busca e ' + status.quota.leadsUsed + '/10 leads.', false);
+      showMsg('Saldo do ciclo: ' + status.quota.jobsUsed + '/' + status.quota.jobsLimit + ' buscas e ' + status.quota.leadsUsed + '/' + status.quota.leadsLimit + ' leads.', false);
       if (status.job.state === 'completed' || status.job.state === 'failed') {
         if (status.job.state === 'failed') {
           showMsg('A busca falhou. Tente novamente mais tarde.', true);
@@ -204,7 +204,40 @@
       });
       const data = await res.json();
       if (res.status === 401) { location.href = '/acesso.html'; return; }
-      if (res.status === 403) { location.href = '/planos.html'; return; }
+      if (res.status === 403) { location.href = '/planos'; return; }
+      if (res.status === 429 && data.canUpgrade) {
+        badge.textContent = 'Limite atingido';
+        statusBox.className = 'status err';
+        statusBox.textContent = '';
+        const p = document.createElement('p');
+        p.style.margin = '0 0 12px 0';
+        p.textContent = 'Você atingiu o limite total de 600 leads (60 buscas) do Plano Mensal. Faça upgrade para o Plano Anual (24.000 leads no ciclo) com 10% de desconto: de R$ 497,99 por R$ 448,19!';
+        statusBox.appendChild(p);
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'btn-wa';
+        upBtn.style.border = 'none';
+        upBtn.style.cursor = 'pointer';
+        upBtn.style.width = '100%';
+        upBtn.style.padding = '10px 14px';
+        upBtn.textContent = 'Fazer Upgrade para Anual com 10% OFF (R$ 448,19)';
+        upBtn.addEventListener('click', async () => {
+          upBtn.disabled = true;
+          upBtn.textContent = 'Gerando checkout com 10% OFF...';
+          const chk = await fetch('/api/billing/checkout', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ plan: 'upgrade_annual' }),
+          });
+          const chkData = await chk.json();
+          if (chk.ok && chkData.checkoutUrl) location.href = chkData.checkoutUrl;
+          else { upBtn.disabled = false; upBtn.textContent = 'Tentar novamente'; }
+        });
+        statusBox.appendChild(upBtn);
+        btn.disabled = false;
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'HTTP ' + res.status);
       pollJob(data.jobId, 30);
     } catch (err) {

@@ -33,7 +33,16 @@ export async function handleProspect(request, env, auth) {
 
   const result = await createOrReuseJob(env, auth.tenant.id, auth.user.id, input, key);
   if (result.conflict) return json({ error: 'idempotency_conflict' }, 409);
-  if (result.quotaExceeded) return json({ error: 'daily_quota_exceeded' }, 429);
+  if (result.quotaExceeded) {
+    const canUpgrade = access.plan === 'monthly';
+    return json({
+      error: 'cycle_quota_exceeded',
+      canUpgrade,
+      upgradePlan: canUpgrade ? 'upgrade_annual' : null,
+      upgradeAmountCents: canUpgrade ? 44819 : null,
+      discountPercent: canUpgrade ? 10 : null,
+    }, 429);
+  }
 
   const { job, reused } = result;
   if (reused && (job.state === 'processing' || job.state === 'completed')) {

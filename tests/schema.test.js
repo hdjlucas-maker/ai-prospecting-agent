@@ -43,8 +43,7 @@ test('o schema guarda integridade entre contas e limites diários no D1', () => 
     'trg_job_requester_tenant_insert',
     'trg_lead_job_tenant_insert',
     'trg_interaction_user_tenant_insert',
-    'trg_extraction_daily_limit',
-    'trg_lead_daily_limit',
+    'trg_extraction_cycle_limit',
     'trg_lead_tenant_immutable',
     'trg_daily_usage_monotonic',
   ]) {
