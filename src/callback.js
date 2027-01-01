@@ -7,14 +7,14 @@ const callbackSchema = z.object({
   leads: z.array(z.object({
     businessName: z.string().trim().min(1).max(200),
     phone: z.string().max(40),
-    address: z.string().max(300).optional(),
-    websiteUrl: z.string().max(500).optional(),
-    instagramUrl: z.string().max(500).optional(),
-    menuUrl: z.string().max(500).optional(),
-    rating: z.number().min(0).max(5).optional(),
-    reviewCount: z.number().int().nonnegative().optional(),
-    digitalGap: z.string().max(200).optional(),
-    pitch: z.string().max(2000).optional(),
+    address: z.string().max(300).nullable().optional(),
+    websiteUrl: z.string().max(500).nullable().optional(),
+    instagramUrl: z.string().max(500).nullable().optional(),
+    menuUrl: z.string().max(500).nullable().optional(),
+    rating: z.coerce.number().min(0).max(5).nullable().optional(),
+    reviewCount: z.coerce.number().int().nonnegative().nullable().optional(),
+    digitalGap: z.string().max(200).nullable().optional(),
+    pitch: z.string().max(2000).nullable().optional(),
   })).max(50),
 });
 
