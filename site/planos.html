@@ -12,7 +12,7 @@
 <body>
   <header>
     <div class="brand">Delta B2B <span>• Orderly Prospecção</span></div>
-    <a href="acesso.html" class="crm-btn">Entrar</a>
+    <nav style="display: flex; gap: 10px;"><a href="/" class="crm-btn">← Busca</a><a href="/acesso" class="crm-btn">Entrar</a></nav>
   </header>
   <main style="max-width: 860px; margin-top: 48px; display: block;">
     <h1 style="font-size: 26px; margin-bottom: 8px;">Planos Delta B2B</h1>
@@ -47,11 +47,12 @@
         try {
           const res = await fetch('/api/billing/checkout', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ plan: btn.dataset.plan }),
           });
           if (res.status === 401) {
-            location.href = '/acesso.html';
+            location.href = '/acesso';
             return;
           }
           const data = await res.json();

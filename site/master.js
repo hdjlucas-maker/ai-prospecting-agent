@@ -21,7 +21,7 @@
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json();
-    if (res.status === 401) { location.href = '/acesso.html'; throw new Error('sessão expirada'); }
+    if (res.status === 401) { location.href = '/acesso'; throw new Error('sessão expirada'); }
     if (res.status === 403) throw new Error('acesso restrito');
     if (!res.ok) throw new Error(data.error || 'erro');
     return data;
@@ -76,6 +76,24 @@
     });
     actions.appendChild(extend);
 
+    const annualBtn = document.createElement('button');
+    annualBtn.type = 'button';
+    annualBtn.className = 'btn-copy';
+    annualBtn.style.borderColor = '#10b981';
+    annualBtn.textContent = 'Ativar Anual (365d)';
+    annualBtn.addEventListener('click', async () => {
+      annualBtn.disabled = true;
+      try {
+        await call('/api/master/access', { tenantId: user.tenantId, action: 'activate', plan: 'annual', days: 365 });
+        showMsg('Plano anual (365 dias) ativado para ' + user.email + '.', false);
+        await load();
+      } catch (err) {
+        showMsg('Erro: ' + err.message, true);
+        annualBtn.disabled = false;
+      }
+    });
+    actions.appendChild(annualBtn);
+
     const revoke = document.createElement('button');
     revoke.type = 'button';
     revoke.className = 'btn-copy';
@@ -121,7 +139,7 @@
 
   document.getElementById('btnLogout').addEventListener('click', async () => {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-    location.href = '/acesso.html';
+    location.href = '/acesso';
   });
 
   (async () => {
